@@ -6,7 +6,7 @@ import { PostProvider } from './context/PostContext' // 👈 เพิ่ม
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <PostProvider>   {/* 👈 ครอบตรงนี้ */}
+    <PostProvider> {/* 👈 ครอบตรงนี้ */}
       <App />
     </PostProvider>
   </StrictMode>,

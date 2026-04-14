@@ -1,94 +1,87 @@
+import { useState } from "react";
+import { useContext } from "react";
+import { PostContext } from "../context/PostContext";
+
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import PostCard from "../components/PostCard";
 
-const posts = [
-  {
-    image: "https://images.unsplash.com/photo-1591181520189-abcb0735c65d?w=400",
-    title: "วัดอรุณ", category: "วัด", location: "กรุงเทพ · บางกอกน้อย",
-    username: "TravelTH", rating: 5,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400",
-    title: "หาดสวย", category: "ทะเล", location: "ชลบุรี · บางแสน",
-    username: "BeachLover", rating: 4,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
-    title: "รีสอร์ทหรู", category: "ที่พัก", location: "เชียงใหม่ · นิมมาน",
-    username: "LuxStay", rating: 5,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400",
-    title: "ร้านอาหาร", category: "อาหาร", location: "กรุงเทพ · สีลม",
-    username: "Foodie", rating: 4,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=400",
-    title: "ภูเขางาม", category: "ธรรมชาติ", location: "เชียงราย · ดอยตุง",
-    username: "NatureFan", rating: 4,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400",
-    title: "อาหารไทย", category: "อาหาร", location: "กรุงเทพ · ยาวราช",
-    username: "ChefThai", rating: 3,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400",
-    title: "วัดในหมอก", category: "วัด", location: "เชียงใหม่ · ดอยสุเทพ",
-    username: "MorningTrip", rating: 5,
-  },
-  {
-    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400",
-    title: "ยอดดอย", category: "ธรรมชาติ", location: "น่าน · ภูชี้ฟ้า",
-    username: "HikeClub", rating: 4,
-  },
+const heroImages = [
+  "https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=1200", // วัดอรุณ
+  "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200", // ทะเล
+  "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200",   // ภูเขา
+];
+
+const provinces = [
+  "ทั้งหมด","โรงแรมที่พัก","ทะเล","น้ำตก","ภูเขา",
+  "วัด","คาเฟ่","ร้านอาหาร","สวนสนุก","สวนน้ำ","สวนสัตว์",
 ];
 
 function Home() {
+  const { posts } = useContext(PostContext);
+  const [slide, setSlide] = useState(0);
+  const [province, setProvince] = useState("ทั้งหมด");
+
+  const prevSlide = () => setSlide((s) => (s - 1 + heroImages.length) % heroImages.length);
+  const nextSlide = () => setSlide((s) => (s + 1) % heroImages.length);
+
+  const filteredPosts = province === "ทั้งหมด"
+    ? posts
+    : posts.filter((p) => p.location?.includes(province));
+
   return (
     <div className="min-h-screen bg-purple-100">
       <Navbar />
 
       <div className="flex gap-4 p-4 max-w-screen-xl mx-auto">
 
-        {/* Main Feed — ซ้าย */}
+        {/* Main */}
         <div className="flex-1 flex flex-col gap-4">
 
           {/* Hero Banner */}
           <div className="relative rounded-2xl overflow-hidden shadow-md" style={{ height: "320px" }}>
             <img
-              src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200"
+              src={heroImages[slide]}
               alt="hero"
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center transition-all duration-500"
             />
-            <button className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow text-xl font-bold">
+            {/* ลบล้างซ้ายขวา */}
+            <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/20 to-transparent" />
+            <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black/20 to-transparent" />
+
+            <button
+              onClick={prevSlide}
+              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow font-bold text-lg transition"
+            >
               ‹
             </button>
-            <button className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow text-xl font-bold">
+            <button
+              onClick={nextSlide}
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow font-bold text-lg transition"
+            >
               ›
             </button>
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className={`w-2.5 h-2.5 rounded-full transition-all ${i === 0 ? "bg-white" : "bg-white/40"}`} />
+              {heroImages.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setSlide(i)}
+                  className={`w-2.5 h-2.5 rounded-full transition-all ${i === slide ? "bg-white" : "bg-white/40"}`}
+                />
               ))}
             </div>
           </div>
 
           {/* Province Filter */}
           <div>
-            <select className="bg-white border border-purple-200 text-purple-700 text-sm px-4 py-2 rounded-xl shadow-sm outline-none cursor-pointer">
-              <option>Province</option>
-              <option>โรงแรมที่พัก</option>
-              <option>ทะเล</option>
-              <option>น้ำตก</option>
-              <option>ภูเขา</option>
-              <option>วัด</option>
-              <option>คาเฟ่</option>
-              <option>ร้านอาหาร</option>
-              <option>สวนสนุก</option>
-              <option>สวนน้ำ</option>
-              <option>สวนสัตว์</option>
+            <select
+              value={province}
+              onChange={(e) => setProvince(e.target.value)}
+              className="bg-white border border-purple-200 text-purple-700 text-sm px-4 py-2 rounded-xl shadow-sm outline-none cursor-pointer"
+            >
+              {provinces.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
             </select>
           </div>
 
@@ -97,13 +90,18 @@ function Home() {
 
           {/* Cards Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {posts.map((post, i) => (
-              <PostCard key={i} {...post} />
-            ))}
+            {filteredPosts.length === 0 ? (
+              <p className="text-gray-400 text-sm col-span-4">ยังไม่มีโพสต์</p>
+            ) : (
+              filteredPosts.map((post, i) => (
+                <PostCard key={i} {...post} />
+              ))
+            )}
           </div>
+
         </div>
 
-        {/* Sidebar Profile — ขวา */}
+        {/* Sidebar */}
         <Sidebar />
 
       </div>
