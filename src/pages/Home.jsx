@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { useContext } from "react";
+import { useState, useContext } from "react";
 import { PostContext } from "../context/PostContext";
+import { useSearchParams } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import PostCard from "../components/PostCard";
 
 const heroImages = [
-  "https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=1200", // วัดอรุณ
-  "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200", // ทะเล
-  "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200",   // ภูเขา
+  "https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=1200",
+  "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200",
+  "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200",
 ];
 
 const provinces = [
@@ -19,15 +19,31 @@ const provinces = [
 
 function Home() {
   const { posts } = useContext(PostContext);
+
   const [slide, setSlide] = useState(0);
   const [province, setProvince] = useState("ทั้งหมด");
 
-  const prevSlide = () => setSlide((s) => (s - 1 + heroImages.length) % heroImages.length);
-  const nextSlide = () => setSlide((s) => (s + 1) % heroImages.length);
+  const [searchParams] = useSearchParams(); // ✅ รับค่าจาก URL
+  const search = searchParams.get("search") || ""; // ✅ คำค้น
 
-  const filteredPosts = province === "ทั้งหมด"
-    ? posts
-    : posts.filter((p) => p.location?.includes(province));
+  const prevSlide = () =>
+    setSlide((s) => (s - 1 + heroImages.length) % heroImages.length);
+
+  const nextSlide = () =>
+    setSlide((s) => (s + 1) % heroImages.length);
+
+  // ✅ filter จังหวัด + ค้นหา
+  const filteredPosts = posts.filter((p) => {
+    const matchProvince =
+      province === "ทั้งหมด" || p.location?.includes(province);
+
+    const matchSearch =
+      p.title?.toLowerCase().includes(search.toLowerCase()) ||
+      p.placeName?.toLowerCase().includes(search.toLowerCase()) ||
+      p.category?.toLowerCase().includes(search.toLowerCase());
+
+    return matchProvince && matchSearch;
+  });
 
   return (
     <div className="min-h-screen bg-purple-100">
@@ -45,7 +61,7 @@ function Home() {
               alt="hero"
               className="w-full h-full object-cover object-center transition-all duration-500"
             />
-            {/* ลบล้างซ้ายขวา */}
+
             <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/20 to-transparent" />
             <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black/20 to-transparent" />
 
@@ -55,24 +71,28 @@ function Home() {
             >
               ‹
             </button>
+
             <button
               onClick={nextSlide}
               className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow font-bold text-lg transition"
             >
               ›
             </button>
+
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
               {heroImages.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => setSlide(i)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all ${i === slide ? "bg-white" : "bg-white/40"}`}
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    i === slide ? "bg-white" : "bg-white/40"
+                  }`}
                 />
               ))}
             </div>
           </div>
 
-          {/* Province Filter */}
+          {/* Filter */}
           <div>
             <select
               value={province}
@@ -85,13 +105,16 @@ function Home() {
             </select>
           </div>
 
-          {/* Section Title */}
-          <h2 className="text-purple-600 font-bold text-sm">Recommended for you</h2>
+          <h2 className="text-purple-600 font-bold text-sm">
+            Recommended for you
+          </h2>
 
-          {/* Cards Grid */}
+          {/* Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filteredPosts.length === 0 ? (
-              <p className="text-gray-400 text-sm col-span-4">ยังไม่มีโพสต์</p>
+              <p className="text-gray-400 text-sm col-span-4">
+                ไม่พบผลลัพธ์ 😢
+              </p>
             ) : (
               filteredPosts.map((post, i) => (
                 <PostCard key={i} {...post} />
@@ -103,7 +126,6 @@ function Home() {
 
         {/* Sidebar */}
         <Sidebar />
-
       </div>
     </div>
   );

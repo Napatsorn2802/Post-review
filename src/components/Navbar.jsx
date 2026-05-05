@@ -1,7 +1,21 @@
 import logo from "../assets/logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 function Navbar() {
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e) => {
+    if (e.key === "Enter") {
+      const keyword = search.trim(); // ✅ กันช่องว่าง
+
+      if (!keyword) return; // ✅ ไม่ให้ค้นหาค่าว่าง
+
+      navigate(`/?search=${encodeURIComponent(keyword)}`); // ✅ กันภาษาไทยพัง
+    }
+  };
+
   return (
     <nav className="flex justify-between items-center px-6 py-3 bg-purple-300 shadow-sm">
 
@@ -23,13 +37,17 @@ function Navbar() {
           <circle cx="11" cy="11" r="8" />
           <path d="M21 21l-4.35-4.35" />
         </svg>
+
         <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={handleSearch}
           placeholder="ค้นหา..."
           className="outline-none text-sm text-gray-600 w-full bg-transparent"
         />
       </div>
 
-      {/* Right: Create + Avatar */}
+      {/* Right */}
       <div className="flex items-center gap-3">
         <Link to="/create">
           <button className="flex items-center gap-2 bg-white hover:bg-purple-50 text-purple-700 font-medium text-sm px-5 py-2 rounded-full border border-purple-300 shadow-sm transition">
@@ -40,7 +58,6 @@ function Navbar() {
           </button>
         </Link>
 
-        {/* Avatar icon — ตามภาพ */}
         <div className="w-10 h-10 rounded-full bg-purple-400 flex items-center justify-center shadow cursor-pointer hover:bg-purple-500 transition">
           <svg viewBox="0 0 36 36" className="w-6 h-6" fill="white">
             <rect x="8" y="4" width="20" height="14" rx="7" fill="white"/>
