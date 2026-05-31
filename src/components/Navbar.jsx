@@ -58,7 +58,10 @@ function Navbar() {
           </button>
         </Link>
 
-        <div className="w-10 h-10 rounded-full bg-purple-400 flex items-center justify-center shadow cursor-pointer hover:bg-purple-500 transition">
+        {/*  ส่วนผู้ใช้ */}
+        <div 
+        onClick={() => navigate("/profile")} 
+        className="w-10 h-10 rounded-full bg-purple-400 flex items-center justify-center shadow cursor-pointer hover:bg-purple-500 transition">
           <svg viewBox="0 0 36 36" className="w-6 h-6" fill="white">
             <rect x="8" y="4" width="20" height="14" rx="7" fill="white"/>
             <circle cx="13" cy="13" r="2" fill="#a855f7"/>
