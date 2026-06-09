@@ -6,15 +6,15 @@ export function PostProvider({ children }) {
   const [posts, setPosts] = useState([]);
 
   // ✅ เพิ่มโพสต์
-  const addPost = (newPost) => {
-    const postWithId = {
-      ...newPost,
-      id: Date.now(), // สร้าง id
-      likedBy: [] // เก็บคนที่กดไลก์
-    };
-
-    setPosts((prev) => [postWithId, ...prev]);
+ const addPost = (newPost) => {
+  const postWithId = {
+    ...newPost,
+    id: Date.now(), // ✅ ใช้ที่เดียวพอ
+    likedBy: []
   };
+
+  setPosts((prev) => [postWithId, ...prev]);
+};
 
   // ✅ ลบโพสต์
   const deletePost = (id) => {

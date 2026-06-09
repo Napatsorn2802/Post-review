@@ -13,8 +13,17 @@ const heroImages = [
 ];
 
 const provinces = [
-  "ทั้งหมด","โรงแรมที่พัก","ทะเล","น้ำตก","ภูเขา",
-  "วัด","คาเฟ่","ร้านอาหาร","สวนสนุก","สวนน้ำ","สวนสัตว์",
+  "ทั้งหมด",
+  "โรงแรมที่พัก",
+  "ทะเล",
+  "น้ำตก",
+  "ภูเขา",
+  "วัด",
+  "คาเฟ่",
+  "ร้านอาหาร",
+  "สวนสนุก",
+  "สวนน้ำ",
+  "สวนสัตว์",
 ];
 
 function Home() {
@@ -23,8 +32,10 @@ function Home() {
   const [slide, setSlide] = useState(0);
   const [province, setProvince] = useState("ทั้งหมด");
 
-  const [searchParams] = useSearchParams(); // ✅ รับค่าจาก URL
-  const search = searchParams.get("search") || ""; // ✅ คำค้น
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+
+  const keyword = search.toLowerCase();
 
   const prevSlide = () =>
     setSlide((s) => (s - 1 + heroImages.length) % heroImages.length);
@@ -32,15 +43,18 @@ function Home() {
   const nextSlide = () =>
     setSlide((s) => (s + 1) % heroImages.length);
 
-  // ✅ filter จังหวัด + ค้นหา
+  // ✅ FIX filter ไม่ให้พัง
   const filteredPosts = posts.filter((p) => {
     const matchProvince =
       province === "ทั้งหมด" || p.location?.includes(province);
 
+    // 🔥 ถ้าไม่ได้ค้น → แสดงหมด
+    if (!keyword) return matchProvince;
+
     const matchSearch =
-      p.title?.toLowerCase().includes(search.toLowerCase()) ||
-      p.placeName?.toLowerCase().includes(search.toLowerCase()) ||
-      p.category?.toLowerCase().includes(search.toLowerCase());
+      p.title?.toLowerCase().includes(keyword) ||
+      p.placeName?.toLowerCase().includes(keyword) ||
+      p.category?.toLowerCase().includes(keyword);
 
     return matchProvince && matchSearch;
   });
@@ -51,80 +65,66 @@ function Home() {
 
       <div className="flex gap-4 p-4 max-w-screen-xl mx-auto">
 
-        {/* Main */}
+        {/* MAIN */}
         <div className="flex-1 flex flex-col gap-4">
 
-          {/* Hero Banner */}
-          <div className="relative rounded-2xl overflow-hidden shadow-md" style={{ height: "320px" }}>
+          {/* HERO */}
+          <div className="relative rounded-2xl overflow-hidden shadow-md h-[320px]">
             <img
               src={heroImages[slide]}
-              alt="hero"
-              className="w-full h-full object-cover object-center transition-all duration-500"
+              className="w-full h-full object-cover"
             />
-
-            <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/20 to-transparent" />
-            <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black/20 to-transparent" />
 
             <button
               onClick={prevSlide}
-              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow font-bold text-lg transition"
+              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 w-9 h-9 rounded-full"
             >
               ‹
             </button>
 
             <button
               onClick={nextSlide}
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-9 h-9 flex items-center justify-center text-gray-700 shadow font-bold text-lg transition"
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 w-9 h-9 rounded-full"
             >
               ›
             </button>
-
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-              {heroImages.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSlide(i)}
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    i === slide ? "bg-white" : "bg-white/40"
-                  }`}
-                />
-              ))}
-            </div>
           </div>
 
-          {/* Filter */}
-          <div>
-            <select
-              value={province}
-              onChange={(e) => setProvince(e.target.value)}
-              className="bg-white border border-purple-200 text-purple-700 text-sm px-4 py-2 rounded-xl shadow-sm outline-none cursor-pointer"
-            >
-              {provinces.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </div>
+          {/* FILTER */}
+          <select
+            value={province}
+            onChange={(e) => setProvince(e.target.value)}
+            className="bg-white border px-4 py-2 rounded-xl"
+          >
+            {provinces.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
 
           <h2 className="text-purple-600 font-bold text-sm">
             Recommended for you
           </h2>
 
-          {/* Cards */}
+          {/* POSTS */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filteredPosts.length === 0 ? (
-              <p className="text-gray-400 text-sm col-span-4">
+              <p className="text-gray-400 col-span-4 text-sm">
                 ไม่พบผลลัพธ์ 😢
               </p>
             ) : (
-              filteredPosts.map((post, i) => (
-                <PostCard key={i} {...post} />
+              filteredPosts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  {...post}
+                  id={post.id} // ✅ ใช้ id จริง
+                />
               ))
             )}
           </div>
 
         </div>
 
-        {/* Sidebar */}
+        {/* SIDEBAR */}
         <Sidebar />
       </div>
     </div>

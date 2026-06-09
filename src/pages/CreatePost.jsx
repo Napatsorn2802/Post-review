@@ -6,10 +6,11 @@ function CreatePost() {
   const { addPost } = useContext(PostContext);
   const navigate = useNavigate();
 
-  const [image, setImage] = useState(null);
+  // ✅ เปลี่ยนเป็นหลายรูป
+  const [images, setImages] = useState([]);
   const [text, setText] = useState("");
   const [category, setCategory] = useState("");
-  const [placeName, setPlaceName] = useState(""); // ✅ เพิ่มตรงนี้
+  const [placeName, setPlaceName] = useState("");
 
   const generateAIRating = (text) => {
     if (text.length > 100) return 5;
@@ -18,30 +19,40 @@ function CreatePost() {
     return 2;
   };
 
+  // ✅ โหลดหลายรูป
   const handleImage = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImage(reader.result);
-    };
-    reader.readAsDataURL(file);
+    const readers = files.map((file) => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(readers).then((results) => {
+      setImages((prev) => [...prev, ...results]);
+    });
+  };
+
+  // ✅ ลบรูป
+  const removeImage = (index) => {
+    setImages(images.filter((_, i) => i !== index));
   };
 
   const handleSubmit = () => {
-    // ✅ เพิ่ม placeName ในการเช็ค
-    if (!image || !text || !category || !placeName) {
+    if (images.length === 0 || !text || !category || !placeName) {
       alert("กรุณากรอกให้ครบทุกช่อง!");
       return;
     }
 
     const newPost = {
-      image,
+      images,
       title: text,
       category,
       location: category,
-      placeName, // ✅ ส่งชื่อสถานที่ไปด้วย
+      placeName,
       username: "User",
       rating: generateAIRating(text),
     };
@@ -52,7 +63,7 @@ function CreatePost() {
   };
 
   // progress
-  const steps = [!!image, !!text, !!category, !!placeName];
+  const steps = [images.length > 0, !!text, !!category, !!placeName];
   const done = steps.filter(Boolean).length;
 
   return (
@@ -79,43 +90,56 @@ function CreatePost() {
         {/* Body */}
         <div className="p-8 flex flex-col gap-5">
 
-          {/* Image */}
-          {image ? (
-            <div className="relative rounded-2xl overflow-hidden border border-[#C4BBEE]">
-              <img src={image} alt="preview" className="w-full h-52 object-cover" />
-              <label className="absolute bottom-2 right-2 bg-white/80 text-[#4A3A9A] text-xs px-3 py-1 rounded-full cursor-pointer">
-                เปลี่ยนรูป
-                <input type="file" onChange={handleImage} className="hidden" />
+          {/* ✅ Multi Image */}
+          {images.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3">
+              {images.map((img, i) => (
+                <div key={i} className="relative">
+                  <img
+                    src={img}
+                    className="w-full h-32 object-cover rounded-xl"
+                  />
+
+                  {/* ปุ่มลบ */}
+                  <button
+                    onClick={() => removeImage(i)}
+                    className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 rounded"
+                  >
+                    x
+                  </button>
+                </div>
+              ))}
+
+              {/* เพิ่มรูป */}
+              <label className="flex items-center justify-center border-2 border-dashed border-[#C4BBEE] rounded-xl cursor-pointer h-32">
+                ➕
+                <input type="file" multiple onChange={handleImage} className="hidden" />
               </label>
             </div>
           ) : (
             <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-[#C4BBEE] rounded-2xl p-8 cursor-pointer">
               <div className="text-xl">📷</div>
-              <p className="text-sm text-[#4A3A9A]">อัปโหลดรูปภาพ</p>
-              <input type="file" onChange={handleImage} className="hidden" />
+              <p className="text-sm text-[#4A3A9A]">อัปโหลดรูปภาพหลายรูป</p>
+              <input type="file" multiple onChange={handleImage} className="hidden" />
             </label>
           )}
 
           {/* Review */}
-          <div>
-            <textarea
-              placeholder="เขียนรีวิว..."
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="w-full border rounded-2xl px-4 py-3"
-            />
-          </div>
+          <textarea
+            placeholder="เขียนรีวิว..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="w-full border rounded-2xl px-4 py-3"
+          />
 
-          {/* ⭐ ชื่อสถานที่ (สำคัญ!) */}
-          <div>
-            <input
-              type="text"
-              placeholder="ชื่อสถานที่ เช่น วัดอรุณ"
-              value={placeName}
-              onChange={(e) => setPlaceName(e.target.value)}
-              className="w-full border rounded-2xl px-4 py-3"
-            />
-          </div>
+          {/* Place */}
+          <input
+            type="text"
+            placeholder="ชื่อสถานที่ เช่น วัดอรุณ"
+            value={placeName}
+            onChange={(e) => setPlaceName(e.target.value)}
+            className="w-full border rounded-2xl px-4 py-3"
+          />
 
           {/* Category */}
           <select
@@ -130,9 +154,6 @@ function CreatePost() {
             <option>วัด</option>
             <option>คาเฟ่</option>
             <option>ร้านอาหาร</option>
-            <option>สวนสนุก</option>
-            <option>สวนน้ำ</option>
-            <option>สวนสัตว์</option>
           </select>
 
           {/* Submit */}
@@ -141,7 +162,7 @@ function CreatePost() {
             className="bg-[#9B8FD4] text-white py-3 rounded-full"
             disabled={done < 4}
           >
-            {done < 4 ? `กรอกอีก ${4 - done} ช่อง` : "โพสต์เลย "}
+            {done < 4 ? `กรอกอีก ${4 - done} ช่อง` : "โพสต์เลย"}
           </button>
 
         </div>

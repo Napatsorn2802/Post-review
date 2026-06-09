@@ -1,20 +1,17 @@
 import { useState, useContext } from "react";
 import { PostContext } from "../context/PostContext";
+import { AuthContext } from "../context/AuthContext";
 
 function Profile() {
   const { posts, deletePost } = useContext(PostContext);
+  const { user, updateName, updateImage } = useContext(AuthContext);
 
   const [tab, setTab] = useState("posts");
-  const [username, setUsername] = useState("User");
   const [editing, setEditing] = useState(false);
-  const [isLogin, setIsLogin] = useState(true);
+  const [tempName, setTempName] = useState(user.name);
 
-  // ✅ ใช้ username filter (ชั่วคราวก่อนมี auth จริง)
-  const myPosts = posts.filter((p) => p.username === username);
-
-  const likedPosts = posts.filter((p) =>
-    p.likedBy?.includes(username)
-  );
+  const myPosts = posts.filter((p) => p.username === user.name);
+  const likedPosts = posts.filter((p) => p.likedBy?.includes(user.name));
 
   const data = tab === "posts" ? myPosts : likedPosts;
 
@@ -30,20 +27,43 @@ function Profile() {
       {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
 
-        {/* ซ้าย */}
         <div className="flex items-center gap-6">
-          <div className="w-24 h-24 bg-purple-300 rounded-full"></div>
 
+          {/* ✅ รูป + เปลี่ยนรูป */}
+          <div>
+            <label>
+              {user.profileImage ? (
+                <img
+                  src={user.profileImage}
+                  className="w-24 h-24 rounded-full object-cover cursor-pointer"
+                />
+              ) : (
+                <div className="w-24 h-24 bg-purple-300 rounded-full flex items-center justify-center cursor-pointer">
+                  {user.name.charAt(0)}
+                </div>
+              )}
+              <input
+                type="file"
+                hidden
+                onChange={(e) => updateImage(e.target.files[0])}
+              />
+            </label>
+          </div>
+
+          {/* ✅ ชื่อ */}
           <div>
             {editing ? (
               <div className="flex gap-2">
                 <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  value={tempName}
+                  onChange={(e) => setTempName(e.target.value)}
                   className="border px-2 py-1 rounded"
                 />
                 <button
-                  onClick={() => setEditing(false)}
+                  onClick={() => {
+                    updateName(tempName);
+                    setEditing(false);
+                  }}
                   className="bg-purple-500 text-white px-2 rounded"
                 >
                   Save
@@ -51,7 +71,7 @@ function Profile() {
               </div>
             ) : (
               <>
-                <h2 className="text-xl font-bold">{username}</h2>
+                <h2 className="text-xl font-bold">{user.name}</h2>
                 <button
                   onClick={() => setEditing(true)}
                   className="text-sm text-gray-400 underline"
@@ -63,74 +83,32 @@ function Profile() {
           </div>
         </div>
 
-        {/* ขวา */}
-        <div>
-          {isLogin ? (
-            <button
-              onClick={() => setIsLogin(false)}
-              className="bg-red-400 text-white px-4 py-2 rounded"
-            >
-              Logout
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsLogin(true)}
-              className="bg-green-400 text-white px-4 py-2 rounded"
-            >
-              Login
-            </button>
-          )}
-        </div>
+        {/* Login/Logout */}
+        <button className="bg-red-400 text-white px-4 py-2 rounded">
+          Logout
+        </button>
       </div>
 
       {/* Tabs */}
       <div className="flex gap-6 border-b mb-6">
-        <button
-          onClick={() => setTab("posts")}
-          className={`pb-2 ${
-            tab === "posts"
-              ? "border-b-2 border-purple-500 text-purple-600"
-              : "text-gray-400"
-          }`}
-        >
-          โพสต์ของฉัน
-        </button>
-
-        <button
-          onClick={() => setTab("likes")}
-          className={`pb-2 ${
-            tab === "likes"
-              ? "border-b-2 border-purple-500 text-purple-600"
-              : "text-gray-400"
-          }`}
-        >
-          ถูกใจ
-        </button>
+        <button onClick={() => setTab("posts")}>โพสต์ของฉัน</button>
+        <button onClick={() => setTab("likes")}>ถูกใจ</button>
       </div>
 
       {/* Grid */}
       <div className="grid grid-cols-3 gap-4">
-        {data.length === 0 ? (
-          <p className="text-gray-400">ยังไม่มีโพสต์</p>
-        ) : (
-          data.map((post) => (
-            <div key={post.id} className="relative">
-              <img
-                src={post.image}
-                alt=""
-                className="w-full h-full object-cover rounded-lg"
-              />
+        {data.map((post) => (
+          <div key={post.id} className="relative">
+            <img src={post.image} className="rounded-lg" />
 
-              {/* ปุ่มลบ */}
-              <button
-                onClick={() => handleDelete(post.id)}
-                className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded"
-              >
-                ลบ
-              </button>
-            </div>
-          ))
-        )}
+            <button
+              onClick={() => handleDelete(post.id)}
+              className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded"
+            >
+              ลบ
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );
