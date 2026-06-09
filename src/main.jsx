@@ -6,8 +6,10 @@ import { PostProvider } from './context/PostContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+   
     <PostProvider>
       <App />
     </PostProvider>
+    
   </StrictMode>,
 )
