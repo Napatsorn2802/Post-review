@@ -48,14 +48,16 @@ function CreatePost() {
     }
 
     const newPost = {
-      images,
-      title: text,
-      category,
-      location: category,
-      placeName,
-      username: "User",
-      rating: generateAIRating(text),
-    };
+  id: Date.now(), // ✅ มี id จริง
+  images,
+  title: text,
+  category,
+  location: category,
+  placeName,
+  username: "User",
+  rating: generateAIRating(text),
+  likedBy: []
+};
 
     addPost(newPost);
     alert("โพสต์สำเร็จ!");
