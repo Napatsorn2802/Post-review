@@ -1,10 +1,13 @@
 import { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ เพิ่ม
 import { PostContext } from "../context/PostContext";
 import { AuthContext } from "../context/AuthContext";
 
 function Profile() {
   const { posts, deletePost } = useContext(PostContext);
   const { user, updateName, updateImage } = useContext(AuthContext);
+
+  const navigate = useNavigate(); // ✅ เพิ่ม
 
   const [tab, setTab] = useState("posts");
   const [editing, setEditing] = useState(false);
@@ -110,7 +113,7 @@ function Profile() {
         </button>
       </div>
 
-      {/* GRID (เหมือนเดิมทุก pixel) */}
+      {/* GRID */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {data.length === 0 ? (
           <p className="text-gray-400 col-span-3 text-center">
@@ -118,7 +121,11 @@ function Profile() {
           </p>
         ) : (
           data.map((post) => (
-            <div key={post.id} className="relative group">
+            <div
+              key={post.id}
+              className="relative group cursor-pointer"
+              onClick={() => navigate(`/post/${post.id}`)} // ✅ กดแล้วไปหน้าโพสต์
+            >
 
               {/* รูป */}
               <img
@@ -129,7 +136,10 @@ function Profile() {
               {/* overlay ลบ */}
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition rounded-xl flex items-center justify-center">
                 <button
-                  onClick={() => handleDelete(post.id)}
+                  onClick={(e) => {
+                    e.stopPropagation(); // ✅ กันไม่ให้เด้งหน้า
+                    handleDelete(post.id);
+                  }}
                   className="opacity-0 group-hover:opacity-100 bg-red-500 text-white text-xs px-3 py-1 rounded"
                 >
                   ลบ

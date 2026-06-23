@@ -1,10 +1,12 @@
 import { useParams } from "react-router-dom";
 import { useContext, useState } from "react";
 import { PostContext } from "../context/PostContext";
+import { AuthContext } from "../context/AuthContext";
 
 function PostDetail() {
   const { id } = useParams();
-  const { posts } = useContext(PostContext);
+  const { posts, toggleLike } = useContext(PostContext);
+  const { user } = useContext(AuthContext);
 
   const post = posts.find((p) => p.id === Number(id));
 
@@ -26,14 +28,13 @@ function PostDetail() {
     <div className="min-h-screen bg-purple-100 flex justify-center p-6">
       <div className="bg-white w-full max-w-3xl rounded-2xl shadow-lg overflow-hidden">
 
-        {/* 🔥 IMAGE SLIDER */}
+        {/* IMAGE SLIDER */}
         <div className="relative">
           <img
             src={post.images[current]}
             className="w-full h-[400px] object-cover"
           />
 
-          {/* ปุ่มเลื่อน */}
           <button
             onClick={prev}
             className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 px-3 py-1 rounded-full"
@@ -48,7 +49,6 @@ function PostDetail() {
             ›
           </button>
 
-          {/* indicator */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
             {post.images.map((_, i) => (
               <div
@@ -61,7 +61,7 @@ function PostDetail() {
           </div>
         </div>
 
-        {/* 🔥 THUMBNAIL */}
+        {/* THUMBNAIL */}
         <div className="flex gap-2 p-3 overflow-x-auto">
           {post.images.map((img, i) => (
             <img
@@ -75,7 +75,7 @@ function PostDetail() {
           ))}
         </div>
 
-        {/* 🔥 CONTENT */}
+        {/* CONTENT */}
         <div className="p-5">
           <h2 className="text-xl font-bold text-purple-700">
             {post.placeName}
@@ -92,7 +92,21 @@ function PostDetail() {
             ))}
           </div>
 
-          {/* 🔥 ข้อความเต็ม */}
+          {/* ❤️ LIKE */}
+          <div className="flex items-center gap-3 mt-3">
+            <button
+              onClick={() => toggleLike(post.id, user.name)}
+              className="text-2xl"
+            >
+              {post.likedBy?.includes(user.name) ? "❤️" : "🤍"}
+            </button>
+
+            <span className="text-sm text-gray-500">
+              {post.likedBy?.length || 0} คนถูกใจ
+            </span>
+          </div>
+
+          {/* TEXT */}
           <p className="mt-4 text-gray-700 leading-relaxed whitespace-pre-line">
             {post.title}
           </p>

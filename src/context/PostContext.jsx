@@ -5,34 +5,31 @@ export const PostContext = createContext();
 export function PostProvider({ children }) {
   const [posts, setPosts] = useState([]);
 
-  // ✅ เพิ่มโพสต์
- const addPost = (newPost) => {
-  const postWithId = {
-    ...newPost,
-    id: Date.now(), // ✅ ใช้ที่เดียวพอ
-    likedBy: []
+  const addPost = (newPost) => {
+    const postWithId = {
+      ...newPost,
+      id: Date.now(),
+      likedBy: []
+    };
+
+    setPosts((prev) => [postWithId, ...prev]);
   };
 
-  setPosts((prev) => [postWithId, ...prev]);
-};
-
-  // ✅ ลบโพสต์
   const deletePost = (id) => {
     setPosts((prev) => prev.filter((p) => p.id !== id));
   };
 
-  // ✅ กดไลก์
   const toggleLike = (id, username) => {
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id === id) {
-          const isLiked = post.likedBy.includes(username);
+          const isLiked = post.likedBy?.includes(username);
 
           return {
             ...post,
             likedBy: isLiked
               ? post.likedBy.filter((u) => u !== username)
-              : [...post.likedBy, username]
+              : [...(post.likedBy || []), username]
           };
         }
         return post;
@@ -45,8 +42,8 @@ export function PostProvider({ children }) {
       value={{
         posts,
         addPost,
-        deletePost,   // ✅ ใช้ใน Profile
-        toggleLike    // ✅ ใช้ทำปุ่ม ❤️
+        deletePost,
+        toggleLike
       }}
     >
       {children}

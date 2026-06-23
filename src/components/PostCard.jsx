@@ -1,4 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { PostContext } from "../context/PostContext";
+import { AuthContext } from "../context/AuthContext";
 
 function PostCard({
   images = [],
@@ -6,12 +9,17 @@ function PostCard({
   location = "",
   username = "User",
   rating = 4,
-  id
+  id,
+  likedBy = []
 }) {
   const navigate = useNavigate();
+  const { toggleLike } = useContext(PostContext);
+  const { user } = useContext(AuthContext);
 
   const firstImage = images[0];
   const moreCount = images.length - 1;
+
+  const isLiked = likedBy?.includes(user.name);
 
   return (
     <div
@@ -45,6 +53,16 @@ function PostCard({
 
       {/* Footer */}
       <div className="m-2 p-3 bg-[#C4BBEE] rounded-xl">
+
+        {/* ⭐ rating */}
+        <div className="flex mb-1">
+          {[...Array(5)].map((_, i) => (
+            <span key={i} className="text-yellow-400 text-xs">
+              {i < rating ? "★" : "☆"}
+            </span>
+          ))}
+        </div>
+
         {/* 🔥 ตัด 3 บรรทัด */}
         <p className="text-xs font-medium text-[#2A1F6B] line-clamp-3">
           {title}
@@ -53,6 +71,26 @@ function PostCard({
         <p className="text-[10px] text-[#4A3A9A] mt-1">
           {location}
         </p>
+
+        {/* ❤️ LIKE */}
+        <div className="flex items-center justify-between mt-2">
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation(); // ❗ กันไม่ให้เข้าโพสต์
+              toggleLike(id, user.name);
+            }}
+            className="text-lg"
+          >
+            {isLiked ? "❤️" : "🤍"}
+          </button>
+
+          <span className="text-[10px] text-gray-600">
+            {likedBy?.length || 0} ถูกใจ
+          </span>
+
+        </div>
+
       </div>
     </div>
   );
