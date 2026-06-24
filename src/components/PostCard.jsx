@@ -24,15 +24,18 @@ function PostCard({
   return (
     <div
       onClick={() => navigate(`/post/${id}`)}
-      className="bg-[#E8E4F8] rounded-2xl border border-[#C4BBEE] overflow-hidden cursor-pointer hover:scale-[1.02] transition"
+      // 🟢 ปรับตรงนี้: เพิ่ม dark:bg-gray-800 dark:border-gray-700
+      className="bg-[#E8E4F8] dark:bg-gray-800 rounded-2xl border border-[#C4BBEE] dark:border-gray-700 overflow-hidden cursor-pointer hover:scale-[1.02] transition"
     >
       {/* Header */}
       <div className="flex items-center gap-2 px-3 pt-3 pb-1">
-        <div className="w-6 h-6 rounded-full bg-purple-400 flex items-center justify-center text-white text-xs">
+        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:bg-purple-600 */}
+        <div className="w-6 h-6 rounded-full bg-purple-400 dark:bg-purple-600 flex items-center justify-center text-white text-xs">
           {username?.charAt(0)}
         </div>
 
-        <span className="text-xs font-medium text-[#3D2F8A]">
+        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-purple-300 */}
+        <span className="text-xs font-medium text-[#3D2F8A] dark:text-purple-300">
           {username}
         </span>
       </div>
@@ -52,7 +55,8 @@ function PostCard({
       </div>
 
       {/* Footer */}
-      <div className="m-2 p-3 bg-[#C4BBEE] rounded-xl">
+      {/* 🟢 ปรับตรงนี้: เพิ่ม dark:bg-gray-700/50 เพื่อให้กล่องด้านล่างกลืนไปกับโหมดมืดอย่างสวยงาม */}
+      <div className="m-2 p-3 bg-[#C4BBEE] dark:bg-gray-700/50 rounded-xl">
 
         {/* ⭐ rating */}
         <div className="flex mb-1">
@@ -64,11 +68,13 @@ function PostCard({
         </div>
 
         {/* 🔥 ตัด 3 บรรทัด */}
-        <p className="text-xs font-medium text-[#2A1F6B] line-clamp-3">
+        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-200 */}
+        <p className="text-xs font-medium text-[#2A1F6B] dark:text-gray-200 line-clamp-3">
           {title}
         </p>
 
-        <p className="text-[10px] text-[#4A3A9A] mt-1">
+        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-400 */}
+        <p className="text-[10px] text-[#4A3A9A] dark:text-gray-400 mt-1">
           {location}
         </p>
 
@@ -85,7 +91,8 @@ function PostCard({
             {isLiked ? "❤️" : "🤍"}
           </button>
 
-          <span className="text-[10px] text-gray-600">
+          {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-400 */}
+          <span className="text-[10px] text-gray-600 dark:text-gray-400">
             {likedBy?.length || 0} ถูกใจ
           </span>
 

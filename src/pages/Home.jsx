@@ -13,17 +13,8 @@ const heroImages = [
 ];
 
 const provinces = [
-  "ทั้งหมด",
-  "โรงแรมที่พัก",
-  "ทะเล",
-  "น้ำตก",
-  "ภูเขา",
-  "วัด",
-  "คาเฟ่",
-  "ร้านอาหาร",
-  "สวนสนุก",
-  "สวนน้ำ",
-  "สวนสัตว์",
+  "ทั้งหมด","โรงแรมที่พัก","ทะเล","น้ำตก","ภูเขา",
+  "วัด","คาเฟ่","ร้านอาหาร","สวนสนุก","สวนน้ำ","สวนสัตว์",
 ];
 
 function Home() {
@@ -34,7 +25,6 @@ function Home() {
 
   const [searchParams] = useSearchParams();
   const search = searchParams.get("search") || "";
-
   const keyword = search.toLowerCase();
 
   const prevSlide = () =>
@@ -43,12 +33,10 @@ function Home() {
   const nextSlide = () =>
     setSlide((s) => (s + 1) % heroImages.length);
 
-  // ✅ FIX filter ไม่ให้พัง
   const filteredPosts = posts.filter((p) => {
     const matchProvince =
       province === "ทั้งหมด" || p.location?.includes(province);
 
-    // 🔥 ถ้าไม่ได้ค้น → แสดงหมด
     if (!keyword) return matchProvince;
 
     const matchSearch =
@@ -60,7 +48,8 @@ function Home() {
   });
 
   return (
-    <div className="min-h-screen bg-purple-100">
+    <div className="min-h-screen bg-purple-100 dark:bg-gray-900 transition">
+
       <Navbar />
 
       <div className="flex gap-4 p-4 max-w-screen-xl mx-auto">
@@ -70,21 +59,18 @@ function Home() {
 
           {/* HERO */}
           <div className="relative rounded-2xl overflow-hidden shadow-md h-[320px]">
-            <img
-              src={heroImages[slide]}
-              className="w-full h-full object-cover"
-            />
+            <img src={heroImages[slide]} className="w-full h-full object-cover" />
 
             <button
               onClick={prevSlide}
-              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 w-9 h-9 rounded-full"
+              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-gray-700 w-9 h-9 rounded-full"
             >
               ‹
             </button>
 
             <button
               onClick={nextSlide}
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 w-9 h-9 rounded-full"
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-gray-700 w-9 h-9 rounded-full"
             >
               ›
             </button>
@@ -94,14 +80,14 @@ function Home() {
           <select
             value={province}
             onChange={(e) => setProvince(e.target.value)}
-            className="bg-white border px-4 py-2 rounded-xl"
+            className="bg-white dark:bg-gray-800 dark:text-white border px-4 py-2 rounded-xl"
           >
             {provinces.map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>
 
-          <h2 className="text-purple-600 font-bold text-sm">
+          <h2 className="text-purple-600 dark:text-purple-300 font-bold text-sm">
             Recommended for you
           </h2>
 
@@ -113,18 +99,13 @@ function Home() {
               </p>
             ) : (
               filteredPosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  {...post}
-                  id={post.id} // ✅ ใช้ id จริง
-                />
+                <PostCard key={post.id} {...post} id={post.id} />
               ))
             )}
           </div>
 
         </div>
 
-        {/* SIDEBAR */}
         <Sidebar />
       </div>
     </div>
