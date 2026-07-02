@@ -3,7 +3,6 @@ import { PostContext } from "../context/PostContext";
 import { useSearchParams } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
 import PostCard from "../components/PostCard";
 
 const heroImages = [
@@ -52,7 +51,7 @@ function Home() {
 
       <Navbar />
 
-      <div className="flex gap-4 p-4 max-w-screen-xl mx-auto">
+      <div className="flex flex-col lg:flex-row gap-4 p-4 max-w-screen-xl mx-auto">
 
         {/* MAIN */}
         <div className="flex-1 flex flex-col gap-4">
@@ -106,7 +105,7 @@ function Home() {
 
         </div>
 
-        <Sidebar />
+        
       </div>
     </div>
   );

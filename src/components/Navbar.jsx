@@ -27,7 +27,7 @@ function Navbar() {
       </div>
 
       {/* Search */}
-      <div className="flex items-center bg-white dark:bg-gray-700 rounded-full px-4 py-2 w-[280px] gap-2">
+      <div className="flex items-center bg-white dark:bg-gray-700 rounded-full px-5 py-3 w-[400px] gap-2 shadow-sm focus-within:ring-2 focus-within:ring-purple-400 transition-all">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -40,7 +40,7 @@ function Navbar() {
       {/* Right */}
       <div className="flex items-center gap-3">
         <Link to="/create">
-          <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-5 py-2 rounded-full">
+          <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-5 py-2 rounded-full shadow-sm hover:shadow-md transition-all">
             Create
           </button>
         </Link>

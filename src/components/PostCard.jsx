@@ -24,75 +24,74 @@ function PostCard({
   return (
     <div
       onClick={() => navigate(`/post/${id}`)}
-      // 🟢 ปรับตรงนี้: เพิ่ม dark:bg-gray-800 dark:border-gray-700
       className="bg-[#E8E4F8] dark:bg-gray-800 rounded-2xl border border-[#C4BBEE] dark:border-gray-700 overflow-hidden cursor-pointer hover:scale-[1.02] transition"
     >
       {/* Header */}
-      <div className="flex items-center gap-2 px-3 pt-3 pb-1">
-        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:bg-purple-600 */}
-        <div className="w-6 h-6 rounded-full bg-purple-400 dark:bg-purple-600 flex items-center justify-center text-white text-xs">
+      <div className="flex items-center gap-3 px-4 pt-4 pb-2">
+
+        <div className="w-10 h-10 rounded-full bg-purple-400 dark:bg-purple-600 flex items-center justify-center text-white font-bold">
           {username?.charAt(0)}
         </div>
 
-        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-purple-300 */}
-        <span className="text-xs font-medium text-[#3D2F8A] dark:text-purple-300">
+        <span className="text-base font-semibold text-[#3D2F8A] dark:text-purple-300">
           {username}
         </span>
+
       </div>
 
-      {/* Image */}
-      <div className="mx-2 rounded-xl overflow-hidden relative">
+      {/* รูป */}
+      <div className="mx-3 rounded-xl overflow-hidden relative">
         <img
           src={firstImage}
-          className="w-full h-40 object-cover"
+          className="w-full h-52 object-cover"
         />
 
         {moreCount > 0 && (
-          <div className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 rounded">
+          <div className="absolute top-2 right-2 bg-black/60 text-white text-sm px-2 py-1 rounded-lg">
             +{moreCount}
           </div>
         )}
       </div>
 
       {/* Footer */}
-      {/* 🟢 ปรับตรงนี้: เพิ่ม dark:bg-gray-700/50 เพื่อให้กล่องด้านล่างกลืนไปกับโหมดมืดอย่างสวยงาม */}
-      <div className="m-2 p-3 bg-[#C4BBEE] dark:bg-gray-700/50 rounded-xl">
+      <div className="m-3 p-4 bg-[#C4BBEE] dark:bg-gray-700/50 rounded-xl">
 
-        {/* ⭐ rating */}
-        <div className="flex mb-1">
+        {/* ดาว */}
+        <div className="flex gap-1 mb-2">
           {[...Array(5)].map((_, i) => (
-            <span key={i} className="text-yellow-400 text-xs">
+            <span
+              key={i}
+              className="text-yellow-400 text-lg"
+            >
               {i < rating ? "★" : "☆"}
             </span>
           ))}
         </div>
 
-        {/* 🔥 ตัด 3 บรรทัด */}
-        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-200 */}
-        <p className="text-xs font-medium text-[#2A1F6B] dark:text-gray-200 line-clamp-3">
+        {/* ชื่อสถานที่ */}
+        <h3 className="text-xl font-bold text-[#2A1F6B] dark:text-white mb-2 line-clamp-1">
+          {location}
+        </h3>
+
+        {/* รีวิว */}
+        <p className="text-base text-[#2A1F6B] dark:text-gray-200 line-clamp-3">
           {title}
         </p>
 
-        {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-400 */}
-        <p className="text-[10px] text-[#4A3A9A] dark:text-gray-400 mt-1">
-          {location}
-        </p>
-
-        {/* ❤️ LIKE */}
-        <div className="flex items-center justify-between mt-2">
+        {/* ถูกใจ */}
+        <div className="flex items-center justify-between mt-4">
 
           <button
             onClick={(e) => {
-              e.stopPropagation(); // ❗ กันไม่ให้เข้าโพสต์
+              e.stopPropagation();
               toggleLike(id, user.name);
             }}
-            className="text-lg"
+            className="text-3xl hover:scale-110 transition"
           >
             {isLiked ? "❤️" : "🤍"}
           </button>
 
-          {/* 🟢 ปรับตรงนี้: เพิ่ม dark:text-gray-400 */}
-          <span className="text-[10px] text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-gray-700 dark:text-gray-300">
             {likedBy?.length || 0} ถูกใจ
           </span>
 

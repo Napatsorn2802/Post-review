@@ -82,7 +82,7 @@ function PostDetail() {
         {/* CONTENT */}
         <div className="p-5">
           {/* 🟢 เพิ่ม text-purple-700 dark:text-purple-400 เพื่อให้ชื่อสถานที่อ่านง่ายขึ้นในโหมดมืด */}
-          <h2 className="text-xl font-bold text-purple-700 dark:text-purple-400">
+          <h2 className="text-4xl font-bold text-purple-700 dark:text-purple-400">
             {post.placeName}
           </h2>
 

@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { PostContext } from "../context/PostContext";
 import { useNavigate } from "react-router-dom";
 
+
 function CreatePost() {
   const { addPost } = useContext(PostContext);
   const navigate = useNavigate();
