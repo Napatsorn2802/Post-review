@@ -5,37 +5,54 @@ export const PostContext = createContext();
 export function PostProvider({ children }) {
   const [posts, setPosts] = useState([]);
 
+  // เพิ่มโพสต์
   const addPost = (newPost) => {
     const postWithId = {
       ...newPost,
       id: Date.now(),
-      likedBy: []
+      likedBy: [],
     };
 
     setPosts((prev) => [postWithId, ...prev]);
   };
 
+  // ลบโพสต์
   const deletePost = (id) => {
-    setPosts((prev) => prev.filter((p) => p.id !== id));
+    setPosts((prev) => prev.filter((post) => post.id !== id));
   };
 
+  // กดถูกใจ
   const toggleLike = (id, username) => {
     setPosts((prev) =>
       prev.map((post) => {
-        if (post.id === id) {
-          const isLiked = post.likedBy?.includes(username);
+        if (post.id !== id) return post;
 
-          return {
-            ...post,
-            likedBy: isLiked
-              ? post.likedBy.filter((u) => u !== username)
-              : [...(post.likedBy || []), username]
-          };
-        }
-        return post;
+        const isLiked = post.likedBy?.includes(username);
+
+        return {
+          ...post,
+          likedBy: isLiked
+            ? post.likedBy.filter((u) => u !== username)
+            : [...(post.likedBy || []), username],
+        };
       })
     );
   };
+
+  // อัปเดตชื่อและรูปโปรไฟล์ในโพสต์ทั้งหมด
+  const updatePostUser = (oldName, newName, image) => {
+  setPosts((prev) =>
+    prev.map((post) =>
+      post.username === oldName
+        ? {
+            ...post,
+            username: newName,
+            profileImage: image,
+          }
+        : post
+    )
+  );
+};
 
   return (
     <PostContext.Provider
@@ -43,7 +60,8 @@ export function PostProvider({ children }) {
         posts,
         addPost,
         deletePost,
-        toggleLike
+        toggleLike,
+        updatePostUser,
       }}
     >
       {children}

@@ -27,15 +27,17 @@ function Navbar() {
       </div>
 
       {/* Search */}
-      <div className="flex items-center bg-white dark:bg-gray-700 rounded-full px-5 py-3 w-[400px] gap-2 shadow-sm focus-within:ring-2 focus-within:ring-purple-400 transition-all">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={handleSearch}
-          placeholder="ค้นหา..."
-          className="outline-none text-sm bg-transparent w-full dark:text-white"
-        />
-      </div>
+      <div className="flex-1 max-w-xl mx-6">
+  <div className="flex items-center bg-white dark:bg-gray-700 rounded-full px-5 py-3 gap-2 shadow-sm focus-within:ring-2 focus-within:ring-purple-400 transition-all">
+    <input
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      onKeyDown={handleSearch}
+      placeholder="ค้นหา..."
+      className="outline-none bg-transparent w-full text-sm dark:text-white"
+    />
+  </div>
+</div>
 
       {/* Right */}
       <div className="flex items-center gap-3">

@@ -1,29 +1,65 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 
 export const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState({
-    name: "User",
-    profileImage: null
+  // ดึงค่าเริ่มต้นจาก localStorage ทันทีที่เปิดหน้าเว็บ
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  // ✅ เปลี่ยนชื่อ
-  const updateName = (newName) => {
-    setUser((prev) => ({ ...prev, name: newName }));
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem("user");
+    const savedToken = localStorage.getItem("token");
+
+    if (savedUser && savedToken) {
+      setUser(JSON.parse(savedUser));
+    } else {
+      setUser(null);
+    }
+    setLoading(false);
+  }, []);
+
+  // ✅ ฟังก์ชัน Login: อัปเดต State และเซฟลงเครื่องอัตโนมัติ
+  const login = (userData, token) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("token", token);
   };
 
-  // ✅ เปลี่ยนรูป
+  // ✅ ฟังก์ชัน Logout: ล้างค่าทั้งหมด และเตะกลับหน้า Login
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    window.location.href = "/login"; 
+  };
+
+  const updateName = (newUsername) => {
+    setUser((prev) => {
+      const updated = { ...prev, username: newUsername };
+      localStorage.setItem("user", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const updateImage = (file) => {
     const imageUrl = URL.createObjectURL(file);
-    setUser((prev) => ({ ...prev, profileImage: imageUrl }));
+    setUser((prev) => {
+      const updated = { ...prev, profileImage: imageUrl };
+      localStorage.setItem("user", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, updateName, updateImage }}
+      value={{ user, login, logout, updateName, updateImage }}
     >
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 }

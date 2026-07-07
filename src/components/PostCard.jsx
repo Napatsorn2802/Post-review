@@ -4,14 +4,16 @@ import { PostContext } from "../context/PostContext";
 import { AuthContext } from "../context/AuthContext";
 
 function PostCard({
-  images = [],
-  title = "",
-  location = "",
-  username = "User",
-  rating = 4,
+  images,
+  title,
+  location,
+  username,
+  profileImage,
+  rating,
   id,
-  likedBy = []
-}) {
+  likedBy
+}) 
+{
   const navigate = useNavigate();
   const { toggleLike } = useContext(PostContext);
   const { user } = useContext(AuthContext);
@@ -19,7 +21,8 @@ function PostCard({
   const firstImage = images[0];
   const moreCount = images.length - 1;
 
-  const isLiked = likedBy?.includes(user.name);
+  // 🛠️ จุดแก้ไขที่ 1: เปลี่ยนจาก user.name เป็น user?.username
+  const isLiked = likedBy?.includes(user?.username);
 
   return (
     <div
@@ -28,15 +31,21 @@ function PostCard({
     >
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-2">
-
-        <div className="w-10 h-10 rounded-full bg-purple-400 dark:bg-purple-600 flex items-center justify-center text-white font-bold">
-          {username?.charAt(0)}
-        </div>
+        {profileImage ? (
+          <img
+            src={profileImage}
+            className="w-8 h-8 rounded-full object-cover"
+            alt=""
+          />
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-purple-400 flex items-center justify-center text-white">
+            {username.charAt(0)}
+          </div>
+        )}
 
         <span className="text-base font-semibold text-[#3D2F8A] dark:text-purple-300">
           {username}
         </span>
-
       </div>
 
       {/* รูป */}
@@ -44,6 +53,7 @@ function PostCard({
         <img
           src={firstImage}
           className="w-full h-52 object-cover"
+          alt=""
         />
 
         {moreCount > 0 && (
@@ -55,7 +65,6 @@ function PostCard({
 
       {/* Footer */}
       <div className="m-3 p-4 bg-[#C4BBEE] dark:bg-gray-700/50 rounded-xl">
-
         {/* ดาว */}
         <div className="flex gap-1 mb-2">
           {[...Array(5)].map((_, i) => (
@@ -80,11 +89,11 @@ function PostCard({
 
         {/* ถูกใจ */}
         <div className="flex items-center justify-between mt-4">
-
           <button
             onClick={(e) => {
               e.stopPropagation();
-              toggleLike(id, user.name);
+              // 🛠️ จุดแก้ไขที่ 2: เปลี่ยนจาก user.name เป็น user?.username
+              toggleLike(id, user?.username);
             }}
             className="text-3xl hover:scale-110 transition"
           >
@@ -94,9 +103,7 @@ function PostCard({
           <span className="text-sm text-gray-700 dark:text-gray-300">
             {likedBy?.length || 0} ถูกใจ
           </span>
-
         </div>
-
       </div>
     </div>
   );

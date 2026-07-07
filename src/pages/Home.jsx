@@ -94,7 +94,7 @@ function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filteredPosts.length === 0 ? (
               <p className="text-gray-400 col-span-4 text-sm">
-                ไม่พบผลลัพธ์ 😢
+                ไม่พบผลลัพธ์ 
               </p>
             ) : (
               filteredPosts.map((post) => (

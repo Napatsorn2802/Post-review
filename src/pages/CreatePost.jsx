@@ -1,12 +1,14 @@
 import { useState, useContext } from "react";
 import { PostContext } from "../context/PostContext";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 
 function CreatePost() {
   const { addPost } = useContext(PostContext);
   const navigate = useNavigate();
 
+  const { user } = useContext(AuthContext);
   const [images, setImages] = useState([]);
   const [text, setText] = useState("");
   const [category, setCategory] = useState("");
@@ -46,15 +48,17 @@ function CreatePost() {
     }
 
     const newPost = {
-      id: Date.now(),
       images,
       title: text,
+
       category,
-      location: category,
-      placeName,
-      username: "User",
+      location: placeName,
+
+      username: user?.username,
+      profileImage: user?.profileImage,
+
       rating: generateAIRating(text),
-      likedBy: []
+      likedBy: [],
     };
 
     addPost(newPost);
