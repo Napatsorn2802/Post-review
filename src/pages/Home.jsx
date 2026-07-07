@@ -40,7 +40,7 @@ function Home() {
 
     const matchSearch =
       p.title?.toLowerCase().includes(keyword) ||
-      p.placeName?.toLowerCase().includes(keyword) ||
+      p.location?.toLowerCase().includes(keyword) ||
       p.category?.toLowerCase().includes(keyword);
 
     return matchProvince && matchSearch;

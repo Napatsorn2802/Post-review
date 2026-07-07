@@ -21,13 +21,13 @@ function Account() {
             />
           ) : (
             <div className="w-14 h-14 bg-gray-300 rounded-full flex items-center justify-center">
-              {user.name.charAt(0)}
+              {user.username?.charAt(0)}
             </div>
           )}
 
           {/* ชื่อ */}
           <div>
-            <h2 className="font-semibold">{user.name}</h2>
+            <h2 className="font-semibold">{user.username}</h2>
           </div>
         </div>
 

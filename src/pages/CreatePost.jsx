@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { PostContext } from "../context/PostContext";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { createPost as createPostApi } from "../api/postApi";
 
 
 function CreatePost() {
@@ -14,6 +15,9 @@ function CreatePost() {
   const [category, setCategory] = useState("");
   const [placeName, setPlaceName] = useState("");
 
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB per image
+  const MAX_IMAGE_COUNT = 5;
+
   const generateAIRating = (text) => {
     if (text.length > 100) return 5;
     if (text.length > 50) return 4;
@@ -23,6 +27,17 @@ function CreatePost() {
 
   const handleImage = (e) => {
     const files = Array.from(e.target.files);
+
+    if (images.length + files.length > MAX_IMAGE_COUNT) {
+      alert(`อัปโหลดได้สูงสุด ${MAX_IMAGE_COUNT} รูปเท่านั้น`);
+      return;
+    }
+
+    const invalidFiles = files.filter((file) => file.size > MAX_IMAGE_SIZE);
+    if (invalidFiles.length > 0) {
+      alert(`รูปแต่ละรูปต้องไม่เกิน ${MAX_IMAGE_SIZE / 1024 / 1024}MB`);
+      return;
+    }
 
     const readers = files.map((file) => {
       return new Promise((resolve) => {
@@ -41,29 +56,46 @@ function CreatePost() {
     setImages(images.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (images.length === 0 || !text || !category || !placeName) {
       alert("กรุณากรอกให้ครบทุกช่อง!");
       return;
     }
 
-    const newPost = {
-      images,
+    const postData = {
       title: text,
-
       category,
       location: placeName,
-
-      username: user?.username,
-      profileImage: user?.profileImage,
-
+      images,
       rating: generateAIRating(text),
-      likedBy: [],
+      profileImage: user?.profileImage || null,
     };
 
-    addPost(newPost);
-    alert("โพสต์สำเร็จ!");
-    navigate("/");
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("กรุณาเข้าสู่ระบบก่อนโพสต์");
+        return;
+      }
+
+      const response = await createPostApi(postData, token);
+
+      if (response.success) {
+        addPost({
+          ...response.post,
+          id: response.post.post_id,
+          images: JSON.parse(response.post.images || "[]"),
+          likedBy: JSON.parse(response.post.liked_by || "[]"),
+        });
+        alert("โพสต์สำเร็จ!");
+        navigate("/");
+      } else {
+        alert(response.message || "เกิดข้อผิดพลาดในการโพสต์");
+      }
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "เชื่อมต่อ Server ไม่ได้");
+    }
   };
 
   const steps = [images.length > 0, !!text, !!category, !!placeName];

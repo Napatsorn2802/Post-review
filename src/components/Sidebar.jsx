@@ -8,7 +8,7 @@ function Sidebar() {
 
   if (!user) return null;
 
-  const myPosts = posts.filter((post) => post.username === user.name);
+  const myPosts = posts.filter((post) => post.username === user?.username);
 
   return (
     <div className="w-64 bg-[#EDE8FB] dark:bg-gray-800 min-h-screen p-4 flex flex-col items-center gap-4 transition-colors">
@@ -19,12 +19,12 @@ function Sidebar() {
           <img src={user.profileImage} className="w-20 h-20 rounded-full object-cover" />
         ) : (
           <div className="w-20 h-20 rounded-full bg-yellow-300 flex items-center justify-center text-2xl">
-            {user.name.charAt(0)}
+            {user.username?.charAt(0)}
           </div>
         )}
 
         <p className="bg-purple-400 text-white px-4 py-1 rounded-full font-semibold">
-          {user.name}
+          {user.username}
         </p>
 
         <div className="flex gap-3 mt-2">

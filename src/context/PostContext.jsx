@@ -1,16 +1,39 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
+import { fetchPosts } from "../api/postApi";
 
 export const PostContext = createContext();
 
 export function PostProvider({ children }) {
   const [posts, setPosts] = useState([]);
 
+  useEffect(() => {
+    const loadPosts = async () => {
+      try {
+        const data = await fetchPosts();
+        if (data.success) {
+          setPosts(
+            data.posts.map((post) => ({
+              ...post,
+              id: post.post_id,
+              images: JSON.parse(post.images || "[]"),
+              likedBy: JSON.parse(post.liked_by || "[]"),
+            }))
+          );
+        }
+      } catch (err) {
+        console.error("Load posts error", err);
+      }
+    };
+
+    loadPosts();
+  }, []);
+
   // เพิ่มโพสต์
   const addPost = (newPost) => {
     const postWithId = {
       ...newPost,
-      id: Date.now(),
-      likedBy: [],
+      id: newPost.post_id || newPost.id || Date.now(),
+      likedBy: newPost.likedBy || [],
     };
 
     setPosts((prev) => [postWithId, ...prev]);

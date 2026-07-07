@@ -8,7 +8,7 @@ function PostDetail() {
   const { posts, toggleLike } = useContext(PostContext);
   const { user } = useContext(AuthContext);
 
-  const post = posts.find((p) => p.id === Number(id));
+  const post = posts.find((p) => p.post_id === Number(id) || p.id === Number(id));
 
   const [current, setCurrent] = useState(0);
 
@@ -83,7 +83,7 @@ function PostDetail() {
         <div className="p-5">
           {/* 🟢 เพิ่ม text-purple-700 dark:text-purple-400 เพื่อให้ชื่อสถานที่อ่านง่ายขึ้นในโหมดมืด */}
           <h2 className="text-4xl font-bold text-purple-700 dark:text-purple-400">
-            {post.placeName}
+            {post.location}
           </h2>
 
           <p className="text-sm text-gray-500 dark:text-gray-400">{post.category}</p>
@@ -100,10 +100,10 @@ function PostDetail() {
           {/* ❤️ LIKE */}
           <div className="flex items-center gap-3 mt-3">
             <button
-              onClick={() => toggleLike(post.id, user.name)}
+              onClick={() => toggleLike(post.post_id || post.id, user?.username)}
               className="text-2xl"
             >
-              {post.likedBy?.includes(user.name) ? "❤️" : "🤍"}
+              {post.likedBy?.includes(user?.username) ? "❤️" : "🤍"}
             </button>
 
             <span className="text-sm text-gray-500 dark:text-gray-400">
