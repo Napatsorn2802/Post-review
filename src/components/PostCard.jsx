@@ -92,8 +92,11 @@ function PostCard({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              // 🛠️ จุดแก้ไขที่ 2: เปลี่ยนจาก user.name เป็น user?.username
-              toggleLike(id, user?.username);
+              if (!user) {
+                alert("กรุณาเข้าสู่ระบบก่อนกดถูกใจ");
+                return;
+              }
+              toggleLike(id, user.username);
             }}
             className="text-3xl hover:scale-110 transition"
           >

@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { PostContext } from "../context/PostContext";
 import { AuthContext } from "../context/AuthContext";
@@ -8,6 +8,12 @@ function Profile() {
   const { user, updateName, updateImage, logout } = useContext(AuthContext);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    }
+  }, [user, navigate]);
 
   const [tab, setTab] = useState("posts");
   const [showEdit, setShowEdit] = useState(false);

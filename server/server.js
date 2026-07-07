@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import pool from "./config/db.js";
 import authRoutes from "./routes/auth.js";
 import postRoutes from "./routes/posts.js";
+import adminRoutes from "./routes/admin.js";
 import { initDb } from "./initDb.js";
 
 dotenv.config();
@@ -18,6 +19,7 @@ app.use(express.urlencoded({ extended: true, limit: "200mb" })); // เผื่
 // เรียกใช้เส้นทางดาวน์โหลด/จัดการสิทธิ์ระบบตรวจสอบผู้ใช้
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/admin", adminRoutes);
 
 // ทดสอบ DB
 app.get("/", async (req, res) => {

@@ -53,11 +53,12 @@ function Login() {
 
       if (data.success) {
         alert("เข้าสู่ระบบสำเร็จ");
-        
-        // 💡 เปลี่ยนมาเรียกฟังก์ชันนี้ เพื่อผูกข้อมูลเข้าสถานะหลักของเว็บ
-        login(data.user, data.token); 
-
-        navigate("/");
+        login(data.user, data.token);
+        if (data.user?.role === "admin") {
+          navigate("/admin");
+        } else {
+          navigate("/");
+        }
       } else {
         alert(data.message);
       }
@@ -76,7 +77,11 @@ function Login() {
         if (data.success) {
           login(data.user, data.token); // 💡 ใช้ฟังก์ชันเดียวกัน
           alert("เข้าสู่ระบบด้วย Google สำเร็จ");
-          navigate("/");
+          if (data.user?.role === "admin") {
+            navigate("/admin");
+          } else {
+            navigate("/");
+          }
         } else {
           alert(data.message);
         }

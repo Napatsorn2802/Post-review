@@ -57,6 +57,12 @@ function CreatePost() {
   };
 
   const handleSubmit = async () => {
+    if (!user) {
+      alert("กรุณาเข้าสู่ระบบก่อนโพสต์");
+      navigate("/login");
+      return;
+    }
+
     if (images.length === 0 || !text || !category || !placeName) {
       alert("กรุณากรอกให้ครบทุกช่อง!");
       return;
@@ -75,9 +81,11 @@ function CreatePost() {
       const token = localStorage.getItem("token");
       if (!token) {
         alert("กรุณาเข้าสู่ระบบก่อนโพสต์");
+        navigate("/login");
         return;
       }
 
+      // Call backend API to create post
       const response = await createPostApi(postData, token);
 
       if (response.success) {

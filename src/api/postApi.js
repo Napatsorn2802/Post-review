@@ -26,3 +26,19 @@ export const createPost = async (postData, token) => {
 
   return await res.json();
 };
+
+export const togglePostLike = async (postId, token) => {
+  const res = await fetch(`${API_URL}/posts/${postId}/like`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`Toggle like failed ${res.status}: ${errorText}`);
+  }
+
+  return res.json();
+};

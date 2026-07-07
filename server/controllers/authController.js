@@ -2,6 +2,21 @@ import pool from "../config/db.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
+const sanitizeUser = (user) => ({
+  id: user.id || user.Id,
+  username: user.username || user.Username,
+  email: user.email || user.Email || null,
+  profileImage: user.profileImage || user.profileimage || user.ProfileImage || null,
+  provider: user.provider || user.Provider || 'local',
+  role:
+    user.role ||
+    user.Role ||
+    user.ROLE ||
+    user.role_type ||
+    user.roleType ||
+    'user',
+});
+
 // ================= Register =================
 export const register = async (req, res) => {
   try {
@@ -59,7 +74,7 @@ export const register = async (req, res) => {
 
     // บันทึกลงฐานข้อมูลอย่างปลอดภัย
     await conn.query(
-      `INSERT INTO users(username, email, password, provider) VALUES(?, ?, ?, 'local')`,
+      `INSERT INTO users(username, email, password, provider, role) VALUES(?, ?, ?, 'local', 'user')`,
       [username, email && email.trim() !== "" ? email : null, hashPassword]
     );
 
@@ -71,7 +86,7 @@ export const register = async (req, res) => {
     let token = null;
     if (newUser) {
       token = jwt.sign(
-        { id: newUser.id, username: newUser.username },
+        { id: newUser.id, username: newUser.username, role: newUser.role || 'user' },
         process.env.JWT_SECRET,
         { expiresIn: "7d" }
       );
@@ -83,7 +98,7 @@ export const register = async (req, res) => {
       success: true,
       message: "สมัครสมาชิกสำเร็จ",
       token,
-      user: newUser
+      user: sanitizeUser(newUser),
     });
 
   } catch (err) {
@@ -155,7 +170,17 @@ export const login = async (req, res) => {
 
     // สร้าง Token
     const token = jwt.sign(
-      { id: user.id || user.Id, username: user.username || user.Username },
+      {
+        id: user.id || user.Id,
+        username: user.username || user.Username,
+        role:
+          user.role ||
+          user.Role ||
+          user.ROLE ||
+          user.role_type ||
+          user.roleType ||
+          'user',
+      },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -167,13 +192,7 @@ export const login = async (req, res) => {
       success: true,
       message: "เข้าสู่ระบบสำเร็จ",
       token,
-      user: {
-        id: user.id || user.Id,
-        username: user.username || user.Username,
-        email: user.email || user.Email || null,
-        profileImage: user.profileImage || user.profileimage || user.ProfileImage || null,
-        provider: user.provider || user.Provider || 'local',
-      },
+      user: sanitizeUser(user),
     });
 
   } catch (err) {
@@ -218,7 +237,7 @@ export const googleLogin = async (req, res) => {
       const finalUsername = userCheck.length > 0 ? `${defaultUsername}${Math.floor(Math.random() * 1000)}` : defaultUsername;
 
       await conn.query(
-        `INSERT INTO users (username, email, password, profileImage, provider) VALUES (?, ?, ?, ?, 'google')`,
+        `INSERT INTO users (username, email, password, profileImage, provider, role) VALUES (?, ?, ?, ?, 'google', 'user')`,
         [finalUsername, email, randomPassword, profileImage]
       );
 
@@ -234,7 +253,17 @@ export const googleLogin = async (req, res) => {
     }
 
     const jwtToken = jwt.sign(
-      { id: user.id, username: user.username },
+      {
+        id: user.id,
+        username: user.username,
+        role:
+          user.role ||
+          user.Role ||
+          user.ROLE ||
+          user.role_type ||
+          user.roleType ||
+          'user',
+      },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -245,13 +274,7 @@ export const googleLogin = async (req, res) => {
       success: true,
       message: "เข้าสู่ระบบด้วย Google สำเร็จ",
       token: jwtToken,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        profileImage: user.profileImage,
-        provider: user.provider,
-      },
+      user: sanitizeUser(user),
     });
 
   } catch (error) {

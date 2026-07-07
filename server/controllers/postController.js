@@ -39,3 +39,46 @@ export const createPost = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
+export const toggleLike = async (req, res) => {
+  try {
+    const postId = req.params.id;
+    const user = req.user;
+
+    if (!user || !user.username) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const conn = await pool.getConnection();
+    const rows = await conn.query("SELECT liked_by FROM posts WHERE post_id = ? LIMIT 1", [postId]);
+    const post = rows && rows[0];
+    if (!post) {
+      conn.release();
+      return res.status(404).json({ success: false, message: "Post not found" });
+    }
+
+    let likedBy = [];
+    try {
+      likedBy = post.liked_by ? JSON.parse(post.liked_by) : [];
+    } catch (e) {
+      likedBy = [];
+    }
+
+    const username = user.username;
+    const index = likedBy.indexOf(username);
+    if (index >= 0) {
+      likedBy.splice(index, 1);
+    } else {
+      likedBy.push(username);
+    }
+
+    await conn.query("UPDATE posts SET liked_by = ? WHERE post_id = ?", [JSON.stringify(likedBy), postId]);
+    const updatedRows = await conn.query("SELECT * FROM posts WHERE post_id = ?", [postId]);
+    conn.release();
+
+    return res.json({ success: true, post: updatedRows[0] });
+  } catch (err) {
+    console.error("Toggle Like Error:", err);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};

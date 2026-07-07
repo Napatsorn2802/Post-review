@@ -100,8 +100,13 @@ function PostDetail() {
           {/* ❤️ LIKE */}
           <div className="flex items-center gap-3 mt-3">
             <button
-              onClick={() => toggleLike(post.post_id || post.id, user?.username)}
-              className="text-2xl"
+            onClick={() => {
+              if (!user) {
+                alert("กรุณาเข้าสู่ระบบก่อนกดถูกใจ");
+                return;
+              }
+              toggleLike(post.post_id || post.id, user.username);
+            }}
             >
               {post.likedBy?.includes(user?.username) ? "❤️" : "🤍"}
             </button>

@@ -1,9 +1,11 @@
 import logo from "../assets/logo.png";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import UserMenu from "./UserMenu";
+import { AuthContext } from "../context/AuthContext";
 
 function Navbar() {
+  const { user } = useContext(AuthContext);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
@@ -41,6 +43,14 @@ function Navbar() {
 
       {/* Right */}
       <div className="flex items-center gap-3">
+        {user?.role === "admin" && (
+          <Link to="/admin">
+            <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-4 py-2 rounded-full shadow-sm hover:shadow-md transition-all">
+              Admin
+            </button>
+          </Link>
+        )}
+
         <Link to="/create">
           <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-5 py-2 rounded-full shadow-sm hover:shadow-md transition-all">
             Create

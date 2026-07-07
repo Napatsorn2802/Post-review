@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import { fetchPosts } from "../api/postApi";
+import { fetchPosts, togglePostLike } from "../api/postApi";
 
 export const PostContext = createContext();
 
@@ -45,21 +45,23 @@ export function PostProvider({ children }) {
   };
 
   // กดถูกใจ
-  const toggleLike = (id, username) => {
-    setPosts((prev) =>
-      prev.map((post) => {
-        if (post.id !== id) return post;
+  const toggleLike = async (id, username) => {
+    if (!username) return;
 
-        const isLiked = post.likedBy?.includes(username);
+    const token = localStorage.getItem("token");
 
-        return {
-          ...post,
-          likedBy: isLiked
-            ? post.likedBy.filter((u) => u !== username)
-            : [...(post.likedBy || []), username],
-        };
-      })
-    );
+    try {
+      const res = await togglePostLike(id, token);
+      if (res.success) {
+        const updated = res.post;
+        setPosts((prev) => prev.map((p) => (p.id === updated.post_id ? {
+          ...p,
+          likedBy: JSON.parse(updated.liked_by || "[]")
+        } : p)));
+      }
+    } catch (err) {
+      console.error("Toggle like failed", err);
+    }
   };
 
   // อัปเดตชื่อและรูปโปรไฟล์ในโพสต์ทั้งหมด
