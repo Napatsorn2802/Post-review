@@ -5,6 +5,14 @@ import jwt from "jsonwebtoken";
 // ================= Register =================
 export const register = async (req, res) => {
   try {
+    // ตรวจสอบว่ามีข้อมูลส่งมาจากหน้าบ้านจริงไหม
+    if (!req.body) {
+      return res.status(400).json({
+        success: false,
+        message: "ไม่พบข้อมูลที่ส่งมาจากแบบฟอร์ม",
+      });
+    }
+
     const { username, email, password } = req.body;
 
     if (!username || !password) {
@@ -16,12 +24,13 @@ export const register = async (req, res) => {
 
     const conn = await pool.getConnection();
 
-    const [usernameCheck] = await conn.query(
+    // เช็ก Username ซ้ำ
+    const usernameRows = await conn.query(
       "SELECT id FROM users WHERE username = ?",
       [username]
     );
 
-    if (usernameCheck.length > 0) {
+    if (usernameRows && usernameRows.length > 0) {
       conn.release();
       return res.status(400).json({
         success: false,
@@ -29,13 +38,14 @@ export const register = async (req, res) => {
       });
     }
 
-    if (email) {
-      const [emailCheck] = await conn.query(
+    // เช็ก Email ซ้ำ (กรณีกรอกอีเมลมา)
+    if (email && email.trim() !== "") {
+      const emailRows = await conn.query(
         "SELECT id FROM users WHERE email = ?",
         [email]
       );
 
-      if (emailCheck.length > 0) {
+      if (emailRows && emailRows.length > 0) {
         conn.release();
         return res.status(400).json({
           success: false,
@@ -44,23 +54,41 @@ export const register = async (req, res) => {
       }
     }
 
+    // เข้ารหัส Password
     const hashPassword = await bcrypt.hash(password, 10);
 
+    // บันทึกลงฐานข้อมูลอย่างปลอดภัย
     await conn.query(
-      `INSERT INTO users(username, email, password) VALUES(?, ?, ?)`,
-      [username, email || null, hashPassword]
+      `INSERT INTO users(username, email, password, provider) VALUES(?, ?, ?, 'local')`,
+      [username, email && email.trim() !== "" ? email : null, hashPassword]
     );
+
+    // ดึงข้อมูลผู้ใช้ที่เพิ่งสร้างขึ้นมาเพื่อสร้าง Token และคืนค่าให้ Client (อำนวยความสะดวกให้ auto-login)
+    const newUserRows = await conn.query("SELECT * FROM users WHERE username = ? LIMIT 1", [username]);
+    const newUser = newUserRows && newUserRows[0] ? newUserRows[0] : null;
+
+    // สร้าง Token ให้ถ้ามีผู้ใช้ถูกสร้างจริง
+    let token = null;
+    if (newUser) {
+      token = jwt.sign(
+        { id: newUser.id, username: newUser.username },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+      );
+    }
 
     conn.release();
 
-    res.json({
+    return res.json({
       success: true,
       message: "สมัครสมาชิกสำเร็จ",
+      token,
+      user: newUser
     });
 
   } catch (err) {
-    console.log(err);
-    res.status(500).json({
+    console.error("Register Error:", err);
+    return res.status(500).json({
       success: false,
       message: "Server Error",
     });
@@ -68,6 +96,7 @@ export const register = async (req, res) => {
 };
 
 // ================= Login =================
+// ================= Login (เวอร์ชันยืดหยุ่นและปลอดภัยสูงใน authController.js) =================
 export const login = async (req, res) => {
   try {
     console.log("===== LOGIN =====");
@@ -82,11 +111,13 @@ export const login = async (req, res) => {
 
     const conn = await pool.getConnection();
 
-    const [rows] = await conn.query(
+    // ดึงค่า rows ออกมาจากการ query
+    const rows = await conn.query(
       "SELECT * FROM users WHERE username = ? OR email = ?",
       [username, username]
     );
 
+    // เช็กว่ามีผลลัพธ์ส่งกลับมาจริงไหม และ Array ไม่ว่าง
     if (!rows || rows.length === 0) {
       conn.release();
       return res.status(400).json({
@@ -95,9 +126,24 @@ export const login = async (req, res) => {
       });
     }
 
-    const user = Array.isArray(rows) ? rows[0] : rows;
+    const user = rows[0]; 
+    
+    // 🌟 ดักพ่นเพื่อดูโครงสร้างจริงใน Terminal หลังบ้านว่า MySQL คืนค่า Password คีย์ตัวใหญ่หรือเล็กมากันแน่
+    console.log("ข้อมูลที่ดึงจาก DB ได้:", user);
 
-    const match = await bcrypt.compare(password, user.password);
+    // 🛠️ ปรับการเช็กแบบยืดหยุ่น (รองรับ password ตัวเล็ก หรือ Password ตัวใหญ่ หรือกรณีรหัสผ่านเป็นค่าว่าง)
+    const dbPassword = user.password || user.Password;
+
+    if (!user || !dbPassword) {
+      conn.release();
+      return res.status(400).json({
+        success: false,
+        message: "ข้อมูลผู้ใช้ในระบบไม่สมบูรณ์ หรือโครงสร้างตารางรหัสผ่านผิดพลาด",
+      });
+    }
+
+    // ทำการตรวจสอบเทียบรหัสผ่าน
+    const match = await bcrypt.compare(password, dbPassword);
 
     if (!match) {
       conn.release();
@@ -107,30 +153,32 @@ export const login = async (req, res) => {
       });
     }
 
+    // สร้าง Token
     const token = jwt.sign(
-      { id: user.id, username: user.username },
+      { id: user.id || user.Id, username: user.username || user.Username },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
 
     conn.release();
 
-    res.json({
+    // 🛠️ คืนค่ากลับโดยเช็กเผื่อคีย์ตัวเล็ก-ตัวใหญ่ทั้งหมด เพื่อไม่ให้หน้าบ้านแครช
+    return res.json({
       success: true,
       message: "เข้าสู่ระบบสำเร็จ",
       token,
       user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        profileImage: user.profileImage,
-        provider: user.provider,
+        id: user.id || user.Id,
+        username: user.username || user.Username,
+        email: user.email || user.Email || null,
+        profileImage: user.profileImage || user.profileimage || user.ProfileImage || null,
+        provider: user.provider || user.Provider || 'local',
       },
     });
 
   } catch (err) {
-    console.log(err);
-    res.status(500).json({
+    console.error("Login Error:", err);
+    return res.status(500).json({
       success: false,
       message: "Server Error",
     });
@@ -159,14 +207,14 @@ export const googleLogin = async (req, res) => {
 
     const conn = await pool.getConnection();
 
-    const [rows] = await conn.query("SELECT * FROM users WHERE email = ?", [email]);
+    const rows = await conn.query("SELECT * FROM users WHERE email = ?", [email]);
     
     let user;
 
     if (rows.length === 0) {
       const randomPassword = await bcrypt.hash(Math.random().toString(36), 10);
       
-      const [userCheck] = await conn.query("SELECT id FROM users WHERE username = ?", [defaultUsername]);
+      const userCheck = await conn.query("SELECT id FROM users WHERE username = ?", [defaultUsername]);
       const finalUsername = userCheck.length > 0 ? `${defaultUsername}${Math.floor(Math.random() * 1000)}` : defaultUsername;
 
       await conn.query(
@@ -174,7 +222,8 @@ export const googleLogin = async (req, res) => {
         [finalUsername, email, randomPassword, profileImage]
       );
 
-      const [newUserRows] = await conn.query("SELECT * FROM users WHERE email = ?", [email]);
+      // 🛠️ แก้ไขจุดเจ้าปัญหา: ดึงออกแบบไม่ซ้อนปีกกา เพื่อหลีกเลี่ยงค่า undefined
+      const newUserRows = await conn.query("SELECT * FROM users WHERE email = ?", [email]);
       user = newUserRows[0];
     } else {
       user = rows[0];
