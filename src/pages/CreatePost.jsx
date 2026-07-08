@@ -110,26 +110,29 @@ function CreatePost() {
   const done = steps.filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-[#EDE8FB] dark:bg-gray-900 flex items-center justify-center p-6 transition">
+    <div className="min-h-screen bg-[#F4F3F8] dark:bg-[#241A30] flex items-center justify-center p-6 transition">
 
-      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#C4BBEE] dark:border-gray-700 w-full max-w-lg overflow-hidden">
+      <div className="bg-white dark:bg-[#2A1F35] rounded-3xl border border-[#C9C7EA] dark:border-[#3E2646] w-full max-w-lg overflow-hidden">
 
         {/* Header */}
-        <div className="bg-[#9B8FD4] px-8 py-6 flex flex-col gap-1">
+        <div
+          className="px-8 py-6 flex flex-col gap-1"
+          style={{ background: "linear-gradient(90deg, #6B3F74 0%, #8E8CC9 100%)" }}
+        >
           <h2 className="text-white text-xl font-semibold">สร้างโพสต์ใหม่</h2>
-          <p className="text-[#DDD9F8] text-xs">แชร์ประสบการณ์ท่องเที่ยวของคุณ</p>
+          <p className="text-[#EDE8FA] text-xs">แชร์ประสบการณ์ท่องเที่ยวของคุณ</p>
 
           <div className="mt-3 flex gap-2">
             {steps.map((s, i) => (
               <div
                 key={i}
                 className="h-1.5 flex-1 rounded-full"
-                style={{ background: s ? "#fff" : "rgba(255,255,255,0.3)" }}
+                style={{ background: s ? "#F5E1A4" : "rgba(255,255,255,0.3)" }}
               />
             ))}
           </div>
 
-          <p className="text-[#DDD9F8] text-xs mt-1">{done}/4 ขั้นตอน</p>
+          <p className="text-[#EDE8FA] text-xs mt-1">{done}/4 ขั้นตอน</p>
         </div>
 
         {/* Body */}
@@ -144,22 +147,22 @@ function CreatePost() {
 
                   <button
                     onClick={() => removeImage(i)}
-                    className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 rounded"
+                    className="absolute top-1 right-1 bg-[#B3435C] text-white text-xs px-2 rounded"
                   >
                     x
                   </button>
                 </div>
               ))}
 
-              <label className="flex items-center justify-center border-2 border-dashed border-[#C4BBEE] rounded-xl cursor-pointer h-32">
+              <label className="flex items-center justify-center border-2 border-dashed border-[#C9C7EA] dark:border-[#3E2646] rounded-xl cursor-pointer h-32 text-[#6B3F74] dark:text-[#C9C7EA]">
                 ➕
                 <input type="file" multiple onChange={handleImage} className="hidden" />
               </label>
             </div>
           ) : (
-            <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-[#C4BBEE] rounded-2xl p-8 cursor-pointer">
+            <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-[#C9C7EA] dark:border-[#3E2646] rounded-2xl p-8 cursor-pointer">
               <div className="text-xl">📷</div>
-              <p className="text-sm text-[#4A3A9A] dark:text-gray-300">
+              <p className="text-sm text-[#6B3F74] dark:text-gray-300">
                 อัปโหลดรูปภาพหลายรูป
               </p>
               <input type="file" multiple onChange={handleImage} className="hidden" />
@@ -171,7 +174,7 @@ function CreatePost() {
             placeholder="เขียนรีวิว..."
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full border rounded-2xl px-4 py-3 dark:bg-gray-700 dark:text-white"
+            className="w-full border border-[#C9C7EA] dark:border-[#3E2646] rounded-2xl px-4 py-3 dark:bg-[#2A1F35] dark:text-white outline-none focus:ring-2 focus:ring-[#6B3F74]/30 transition-shadow"
           />
 
           <input
@@ -179,12 +182,12 @@ function CreatePost() {
             placeholder="ชื่อสถานที่"
             value={placeName}
             onChange={(e) => setPlaceName(e.target.value)}
-            className="w-full border rounded-2xl px-4 py-3 dark:bg-gray-700 dark:text-white"
+            className="w-full border border-[#C9C7EA] dark:border-[#3E2646] rounded-2xl px-4 py-3 dark:bg-[#2A1F35] dark:text-white outline-none focus:ring-2 focus:ring-[#6B3F74]/30 transition-shadow"
           />
 
           <select
             onChange={(e) => setCategory(e.target.value)}
-            className="border rounded-2xl px-4 py-3 dark:bg-gray-700 dark:text-white"
+            className="border border-[#C9C7EA] dark:border-[#3E2646] rounded-2xl px-4 py-3 dark:bg-[#2A1F35] dark:text-white outline-none focus:ring-2 focus:ring-[#6B3F74]/30 transition-shadow"
           >
             <option value="">เลือกประเภท</option>
             <option>โรงแรมที่พัก</option>
@@ -198,7 +201,8 @@ function CreatePost() {
 
           <button
             onClick={handleSubmit}
-            className="bg-[#9B8FD4] text-white py-3 rounded-full"
+            className="text-white py-3 rounded-full font-semibold tracking-wide shadow-md shadow-[#6B3F74]/25 transition-all hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ background: "linear-gradient(90deg, #6B3F74 0%, #8E8CC9 100%)" }}
             disabled={done < 4}
           >
             {done < 4 ? `กรอกอีก ${4 - done} ช่อง` : "โพสต์เลย"}

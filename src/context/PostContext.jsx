@@ -54,10 +54,24 @@ export function PostProvider({ children }) {
       const res = await togglePostLike(id, token);
       if (res.success) {
         const updated = res.post;
-        setPosts((prev) => prev.map((p) => (p.id === updated.post_id ? {
-          ...p,
-          likedBy: JSON.parse(updated.liked_by || "[]")
-        } : p)));
+        const updatedId = updated.post_id ?? updated.id;
+
+        setPosts((prev) =>
+          prev.map((p) => {
+            const currentId = p.id ?? p.post_id;
+            if (currentId === updatedId) {
+              const likedByValue = Array.isArray(updated.liked_by)
+                ? updated.liked_by
+                : JSON.parse(updated.liked_by || "[]");
+
+              return {
+                ...p,
+                likedBy: likedByValue,
+              };
+            }
+            return p;
+          })
+        );
       }
     } catch (err) {
       console.error("Toggle like failed", err);

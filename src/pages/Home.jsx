@@ -47,7 +47,7 @@ function Home() {
   });
 
   return (
-    <div className="min-h-screen bg-purple-100 dark:bg-gray-900 transition">
+    <div className="min-h-screen bg-[#F4F3F8] dark:bg-[#241A30] transition">
 
       <Navbar />
 
@@ -57,19 +57,23 @@ function Home() {
         <div className="flex-1 flex flex-col gap-4">
 
           {/* HERO */}
-          <div className="relative rounded-2xl overflow-hidden shadow-md h-[320px]">
+          <div className="relative rounded-2xl overflow-hidden shadow-md shadow-[#6B3F74]/20 h-[320px]">
             <img src={heroImages[slide]} className="w-full h-full object-cover" />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{ background: "linear-gradient(180deg, rgba(107,63,116,0) 55%, rgba(42,31,53,0.45) 100%)" }}
+            />
 
             <button
               onClick={prevSlide}
-              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-gray-700 w-9 h-9 rounded-full"
+              className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/85 dark:bg-[#3E2646] text-[#6B3F74] dark:text-[#F5E1A4] w-9 h-9 rounded-full hover:bg-[#F5E1A4]/80 dark:hover:bg-[#6B3F74] transition-colors"
             >
               ‹
             </button>
 
             <button
               onClick={nextSlide}
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-gray-700 w-9 h-9 rounded-full"
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/85 dark:bg-[#3E2646] text-[#6B3F74] dark:text-[#F5E1A4] w-9 h-9 rounded-full hover:bg-[#F5E1A4]/80 dark:hover:bg-[#6B3F74] transition-colors"
             >
               ›
             </button>
@@ -79,21 +83,21 @@ function Home() {
           <select
             value={province}
             onChange={(e) => setProvince(e.target.value)}
-            className="bg-white dark:bg-gray-800 dark:text-white border px-4 py-2 rounded-xl"
+            className="bg-white dark:bg-[#2A1F35] dark:text-white border border-[#C9C7EA] dark:border-[#6B3F74] px-4 py-2 rounded-xl outline-none focus:ring-2 focus:ring-[#6B3F74]/30 transition-shadow"
           >
             {provinces.map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>
 
-          <h2 className="text-purple-600 dark:text-purple-300 font-bold text-sm">
+          <h2 className="text-[#6B3F74] dark:text-[#F5E1A4] font-bold text-sm">
             Recommended for you
           </h2>
 
           {/* POSTS */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filteredPosts.length === 0 ? (
-              <p className="text-gray-400 col-span-4 text-sm">
+              <p className="text-gray-400 dark:text-gray-500 col-span-4 text-sm">
                 ไม่พบผลลัพธ์ 
               </p>
             ) : (

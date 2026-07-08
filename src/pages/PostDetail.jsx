@@ -1,16 +1,27 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useContext, useState } from "react";
 import { PostContext } from "../context/PostContext";
 import { AuthContext } from "../context/AuthContext";
 
 function PostDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { posts, toggleLike } = useContext(PostContext);
   const { user } = useContext(AuthContext);
 
   const post = posts.find((p) => p.post_id === Number(id) || p.id === Number(id));
 
   const [current, setCurrent] = useState(0);
+
+  const handleLike = () => {
+    if (!user?.username) {
+      window.alert("กรุณาเข้าสู่ระบบก่อนกดถูกใจ");
+      navigate("/login");
+      return;
+    }
+
+    toggleLike(post.post_id || post.id, user.username);
+  };
 
   // 🟢 แก้ไข: เพิ่มการรองรับสีข้อความในโหมดมืดหากไม่พบโพสต์
   if (!post) return <p className="text-center mt-10 text-gray-800 dark:text-gray-200">ไม่พบโพสต์</p>;
@@ -99,15 +110,7 @@ function PostDetail() {
 
           {/* ❤️ LIKE */}
           <div className="flex items-center gap-3 mt-3">
-            <button
-            onClick={() => {
-              if (!user) {
-                alert("กรุณาเข้าสู่ระบบก่อนกดถูกใจ");
-                return;
-              }
-              toggleLike(post.post_id || post.id, user.username);
-            }}
-            >
+            <button onClick={handleLike}>
               {post.likedBy?.includes(user?.username) ? "❤️" : "🤍"}
             </button>
 

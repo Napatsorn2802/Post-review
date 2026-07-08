@@ -18,19 +18,22 @@ function Navbar() {
   };
 
   return (
-    <nav className="flex justify-between items-center px-6 py-3 bg-purple-300 dark:bg-gray-900 shadow-sm">
+    <nav
+      className="flex justify-between items-center px-6 py-3 shadow-sm dark:shadow-none"
+      style={{ background: "linear-gradient(90deg, #C9C7EA 0%, #B79FC4 100%)" }}
+    >
 
       {/* Logo */}
       <div className="flex items-center gap-2">
         <img src={logo} className="w-10 h-10 rounded-full" />
-        <span className="text-purple-900 dark:text-white font-bold text-xl">
+        <span className="text-[#4A3153] dark:text-white font-bold text-xl">
           AlpaGO
         </span>
       </div>
 
       {/* Search */}
       <div className="flex-1 max-w-xl mx-6">
-  <div className="flex items-center bg-white dark:bg-gray-700 rounded-full px-5 py-3 gap-2 shadow-sm focus-within:ring-2 focus-within:ring-purple-400 transition-all">
+  <div className="flex items-center bg-white dark:bg-[#2A1F35] rounded-full px-5 py-3 gap-2 shadow-sm focus-within:ring-2 focus-within:ring-[#6B3F74]/40 transition-all">
     <input
       value={search}
       onChange={(e) => setSearch(e.target.value)}
@@ -45,14 +48,14 @@ function Navbar() {
       <div className="flex items-center gap-3">
         {user?.role === "admin" && (
           <Link to="/admin">
-            <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-4 py-2 rounded-full shadow-sm hover:shadow-md transition-all">
+            <button className="bg-white dark:bg-[#2A1F35] text-[#6B3F74] dark:text-[#F5E1A4] px-4 py-2 rounded-full shadow-sm hover:shadow-md hover:bg-[#F5E1A4]/40 dark:hover:bg-[#3E2646] transition-all">
               Admin
             </button>
           </Link>
         )}
 
         <Link to="/create">
-          <button className="bg-white dark:bg-gray-700 text-purple-700 dark:text-white px-5 py-2 rounded-full shadow-sm hover:shadow-md transition-all">
+          <button className="bg-white dark:bg-[#2A1F35] text-[#6B3F74] dark:text-[#F5E1A4] px-5 py-2 rounded-full shadow-sm hover:shadow-md hover:bg-[#F5E1A4]/40 dark:hover:bg-[#3E2646] transition-all">
             Create
           </button>
         </Link>

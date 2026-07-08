@@ -3,31 +3,31 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginUser, loginWithGoogleApi } from "../api/authApi"; 
 import { AuthContext } from "../context/AuthContext";
 import { useGoogleLogin } from "@react-oauth/google"; 
+import { Eye, EyeOff } from 'lucide-react';
 
-// 🎨 Palette ที่ใช้: ม่วงเข้ม #6B3F74, ลาเวนเดอร์ #C9C7EA, เหลืองอ่อน #F5E1A4
-// 🌌 สร้างชุดดาวแบบสุ่ม (คำนวณครั้งเดียวตอน mount ไม่กระทบ logic หลัก)
-const generateStars = (count) =>
+// 🎨 Palette ที่ใช้: ม่วงเข้ม #6B3F74, ลาเวนเดอร์ #C9C7EA, เหลืองอ่อน #F5E1A4, เกือบดำ #241A30, ขาว #FFFFFF
+// 🏞️ ธีมเดียวกับหน้า Register: ท้องฟ้ามินิมอล พร้อมภูเขาซ้อนชั้นและพระอาทิตย์ (คำนวณครั้งเดียวตอน mount ไม่กระทบ logic หลัก)
+const generateBirds = (count) =>
   Array.from({ length: count }).map((_, i) => ({
     id: i,
-    top: Math.random() * 100,
-    left: Math.random() * 100,
-    size: Math.random() * 2 + 1,
-    delay: Math.random() * 5,
-    duration: Math.random() * 3 + 2,
-    gold: Math.random() > 0.85,
+    top: 12 + Math.random() * 18,
+    left: 8 + Math.random() * 84,
+    size: Math.random() * 6 + 6,
+    delay: Math.random() * 4,
+    duration: Math.random() * 2 + 5,
   }));
 
 function Login() {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext); // 💡 เรียกฟังก์ชันมาจาก Context
 
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     username: "",
     password: "",
   });
 
-  const heroStars = useMemo(() => generateStars(35), []);
-  const bgStars = useMemo(() => generateStars(60), []);
+  const heroBirds = useMemo(() => generateBirds(4), []);
 
   const handleChange = (e) => {
     setForm((prev) => ({
@@ -98,104 +98,92 @@ function Login() {
   return (
     <div
       className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-10"
-      style={{ background: "linear-gradient(160deg, #241A30 0%, #6B3F74 55%, #2A1F35 100%)" }}
+      style={{ background: "linear-gradient(160deg, #F5E1A4 0%, #C9C7EA 48%, #6B3F74 100%)" }}
     >
       <style>{`
-        @keyframes twinkle {
-          0%, 100% { opacity: 0.15; transform: scale(0.7); }
-          50% { opacity: 0.85; transform: scale(1.1); }
+        @keyframes floatBird {
+          0% { transform: translateX(0) translateY(0); }
+          50% { transform: translateX(10px) translateY(-6px); }
+          100% { transform: translateX(0) translateY(0); }
         }
-        @keyframes driftA {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(40px, -50px) scale(1.08); }
+        @keyframes driftCloud {
+          0%, 100% { transform: translateX(0); }
+          50% { transform: translateX(24px); }
         }
-        @keyframes driftB {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-50px, 40px) scale(1.1); }
+        @keyframes sunGlow {
+          0%, 100% { opacity: 0.55; }
+          50% { opacity: 0.85; }
         }
       `}</style>
 
-      {/* พื้นหลังกาแล็กซีรอบการ์ด */}
+      {/* พื้นหลังธรรมชาติรอบการ์ด: ท้องฟ้านุ่ม ๆ + เนินเขาไกล ๆ แบบมินิมอล (เหมือนหน้า Register) */}
       <div className="absolute inset-0 z-0">
         <div
-          className="absolute -top-32 -left-20 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-45"
-          style={{ background: "radial-gradient(circle, #8A5D91 0%, transparent 70%)", animation: "driftA 14s ease-in-out infinite" }}
+          className="absolute -top-24 -right-16 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-40"
+          style={{ background: "radial-gradient(circle, #F5E1A4 0%, transparent 70%)", animation: "driftCloud 18s ease-in-out infinite" }}
         />
         <div
-          className="absolute bottom-0 -right-20 w-[24rem] h-[24rem] rounded-full blur-3xl opacity-30"
-          style={{ background: "radial-gradient(circle, #C9C7EA 0%, transparent 70%)", animation: "driftB 16s ease-in-out infinite" }}
+          className="absolute bottom-0 -left-16 w-[22rem] h-[22rem] rounded-full blur-3xl opacity-30"
+          style={{ background: "radial-gradient(circle, #C9C7EA 0%, transparent 70%)", animation: "driftCloud 20s ease-in-out infinite" }}
         />
-        {bgStars.map((s) => (
-          <div
-            key={s.id}
-            className="absolute rounded-full"
-            style={{
-              top: `${s.top}%`,
-              left: `${s.left}%`,
-              width: `${s.size}px`,
-              height: `${s.size}px`,
-              background: s.gold ? "#F5E1A4" : "#ffffff",
-              animation: `twinkle ${s.duration}s ease-in-out ${s.delay}s infinite`,
-            }}
-          />
-        ))}
+        <svg className="absolute bottom-0 left-0 w-full h-40 opacity-70" viewBox="0 0 500 160" preserveAspectRatio="none">
+          <path d="M0,90 L90,40 L160,95 L230,25 L310,100 L380,55 L500,100 L500,160 L0,160 Z" fill="#6B3F74" opacity="0.35" />
+          <path d="M0,120 L120,80 L210,130 L300,70 L400,125 L500,90 L500,160 L0,160 Z" fill="#4A3153" opacity="0.5" />
+        </svg>
       </div>
 
       {/* CARD */}
       <div className="relative z-10 w-full max-w-[420px] rounded-3xl overflow-hidden shadow-2xl shadow-[#2A1F35]/50">
 
-        {/* HERO / GALAXY TOP */}
+        {/* HERO / MINIMAL NATURE TOP (เหมือนหน้า Register) */}
         <div
           className="relative h-56 overflow-hidden"
-          style={{ background: "linear-gradient(180deg, #4A3153 0%, #6B3F74 45%, #8A6B95 100%)" }}
+          style={{ background: "linear-gradient(180deg, #C9C7EA 0%, #B79FC4 45%, #8A6B95 100%)" }}
         >
-          {/* ดวงจันทร์ใหญ่ พร้อมขอบลาเวนเดอร์เรือง */}
+          {/* พระอาทิตย์เรืองแสงนุ่ม ๆ มุมขวาบน */}
           <div
-            className="absolute -top-10 -left-10 w-40 h-40 rounded-full"
-            style={{ background: "radial-gradient(circle at 35% 35%, #FAF9FF 0%, #E4E2F7 55%, #C9C7EA 100%)", boxShadow: "0 0 36px 8px rgba(201,199,234,0.30)" }}
-          />
-          {/* ดาวเคราะห์เล็กสีเหลืองอ่อน */}
-          <div
-            className="absolute top-6 right-10 w-8 h-8 rounded-full"
-            style={{ background: "radial-gradient(circle at 35% 35%, #FBF3D9 0%, #F5E1A4 80%)", boxShadow: "0 0 16px 3px rgba(245,225,164,0.35)" }}
+            className="absolute -top-8 right-8 w-28 h-28 rounded-full"
+            style={{
+              background: "radial-gradient(circle at 40% 35%, #FBF3D9 0%, #F5E1A4 60%, #E8C876 100%)",
+              boxShadow: "0 0 50px 14px rgba(245,225,164,0.45)",
+              animation: "sunGlow 6s ease-in-out infinite",
+            }}
           />
 
-          {heroStars.map((s) => (
-            <div
-              key={s.id}
-              className="absolute rounded-full"
+          {/* นกบินเล็ก ๆ แบบมินิมอล */}
+          {heroBirds.map((b) => (
+            <svg
+              key={b.id}
+              className="absolute"
               style={{
-                top: `${s.top}%`,
-                left: `${s.left}%`,
-                width: `${s.size}px`,
-                height: `${s.size}px`,
-                background: s.gold ? "#F5E1A4" : "#ffffff",
-                animation: `twinkle ${s.duration}s ease-in-out ${s.delay}s infinite`,
+                top: `${b.top}%`,
+                left: `${b.left}%`,
+                width: `${b.size * 2}px`,
+                height: `${b.size}px`,
+                animation: `floatBird ${b.duration}s ease-in-out ${b.delay}s infinite`,
               }}
-            />
+              viewBox="0 0 24 12"
+              fill="none"
+            >
+              <path d="M1 6 Q6 0 12 6 Q18 0 23 6" stroke="#2B2438" strokeWidth="1.4" strokeLinecap="round" opacity="0.55" />
+            </svg>
           ))}
 
-          {/* เนินทราย/เนินเขาซ้อนชั้น */}
+          {/* เนินเขาซ้อนชั้น โทนม่วง/ลาเวนเดอร์ มินิมอล (เหมือนหน้า Register) */}
           <svg className="absolute bottom-0 left-0 w-full h-28" viewBox="0 0 500 120" preserveAspectRatio="none">
-            <path d="M0,60 C100,20 200,90 320,55 C400,32 460,60 500,45 L500,120 L0,120 Z" fill="#8A6B95" opacity="0.5" />
-            <path d="M0,80 C120,50 220,100 340,70 C420,50 460,85 500,70 L500,120 L0,120 Z" fill="#6B4F74" opacity="0.65" />
-            <path d="M0,100 C140,75 260,110 380,90 C440,80 470,100 500,92 L500,120 L0,120 Z" fill="#4A3153" />
+            <path d="M0,55 L110,15 L200,60 L280,10 L360,58 L440,25 L500,50 L500,120 L0,120 Z" fill="#C9C7EA" opacity="0.55" />
+            <path d="M0,75 L120,45 L220,85 L320,40 L410,80 L500,55 L500,120 L0,120 Z" fill="#8A6B95" opacity="0.7" />
+            <path d="M0,95 L140,75 L240,100 L340,72 L430,98 L500,85 L500,120 L0,120 Z" fill="#6B3F74" />
           </svg>
 
-          <div className="relative z-10 p-6 flex flex-col h-full justify-between">
-            <div className="text-right">
-              <Link
-                to="/register"
-                className="text-xs text-white/75 hover:text-[#F5E1A4] transition-colors"
-              >
-                Create Account
-              </Link>
-            </div>
+                  <div className="relative z-10 p-6 flex flex-col h-full justify-between">
+           
+          
             <div>
-              <h1 className="text-2xl font-bold text-white leading-snug">
+              <h1 className="text-2xl font-bold text-white leading-snug drop-shadow-sm">
                 WELCOME TO<br />THE WEBSITE
               </h1>
-              <p className="text-white/55 text-xs mt-2 max-w-[240px]">
+              <p className="text-white/70 text-xs mt-2 max-w-[240px]">
                 Sign in to continue and pick up right where you left off.
               </p>
             </div>
@@ -205,9 +193,9 @@ function Login() {
         {/* FORM BOTTOM */}
         <div className="bg-white px-8 pt-8 pb-9">
           <div className="flex items-center gap-1.5 mb-4 justify-center">
-            <span className="w-5 h-1 rounded-full bg-[#6B3F74]"></span>
-            <span className="w-5 h-1 rounded-full bg-[#C9C7EA]"></span>
             <span className="w-5 h-1 rounded-full bg-[#F5E1A4]"></span>
+            <span className="w-5 h-1 rounded-full bg-[#C9C7EA]"></span>
+            <span className="w-5 h-1 rounded-full bg-[#6B3F74]"></span>
           </div>
 
           <h2 className="text-center text-[#2B2438] font-bold tracking-widest text-sm mb-6">
@@ -232,23 +220,43 @@ function Login() {
                 required
               />
             </div>
-
             <div className="relative mb-6">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8CC9]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="5" y="11" width="14" height="9" rx="2" />
-                  <path d="M8 11V7a4 4 0 018 0v4" />
-                </svg>
-              </span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8CC9]">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V7a4 4 0 018 0v4" />
+              </svg>
+            </span>
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 value={form.password}
-                onChange={handleChange}
                 placeholder="Password"
-                className="w-full pl-11 pr-4 py-3 rounded-full bg-[#F4F3F8] outline-none focus:ring-2 focus:ring-[#C9C7EA]/50 transition-shadow"
+                onChange={handleChange}
+                className="w-full pl-11 pr-12 py-3 rounded-full bg-[#F4F3F8] outline-none focus:ring-2 focus:ring-[#C9C7EA]/50 transition-shadow"
                 required
               />
+              <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <Eye className="w-5 h-5" strokeWidth={1.8} />
+              ) : (
+                <EyeOff className="w-5 h-5" strokeWidth={1.8} />
+              )}
+            </button>
             </div>
 
             <button
@@ -258,6 +266,15 @@ function Login() {
             >
               LOGIN
             </button>
+               <div className="text-right mt-4 w-full pr-1"> 
+              <Link
+                to="/register"
+                className="text-sm text-gray-400 hover:text-[#F5E1A4] transition-colors font-medium"
+        >
+                Sign up for an account
+              </Link>
+            </div>
+
           </form>
 
           <div className="my-5 flex items-center gap-3 text-gray-300 text-xs">
@@ -268,7 +285,7 @@ function Login() {
 
           <button
             type="button"
-            className="w-full border border-gray-200 rounded-full py-3 flex justify-center items-center gap-3 hover:bg-gray-50 hover:border-[#F5E1A4] transition-colors text-sm text-gray-600"
+            className="w-full border border-gray-200 rounded-full py-3 flex justify-center items-center gap-3 hover:bg-gray-50 hover:border-[#6B3F74]/30 transition-colors text-sm text-gray-600"
             onClick={() => handleGoogleLoginClick()} 
           >
             <img
@@ -276,7 +293,7 @@ function Login() {
               className="w-4"
               alt="Google Icon"
             />
-            Login with Google
+             Register with Google
           </button>
         </div>
       </div>
